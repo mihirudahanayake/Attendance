@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duty & Overtime Hours Calculator</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth fade-in animation for toast notifications & modals */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <!-- Clock Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Duty & OT Calculator</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Track regular shifts, overnight hours & overtime automatically</p>
+                </div>
+            </div>
+
+            <!-- Global Quick Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="exportCsvBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 active:scale-95 transition shadow-sm">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    <span class="hidden sm:inline">Export CSV</span>
+                </button>
+                <button id="clearAllBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                    <span class="hidden sm:inline">Clear All</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Breadcrumb Navigation Bar -->
+        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-2 text-sm bg-white rounded-xl border border-slate-200 px-4 py-2.5 shadow-sm">
+            <button id="navHomeBtn" type="button" class="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+                Members
+            </button>
+            <span id="bcMemberSep" class="hidden text-slate-300">/</span>
+            <button id="navMemberBtn" type="button" class="hidden font-semibold text-slate-700 hover:text-brand-600 transition"></button>
+            <span id="bcMonthSep" class="hidden text-slate-300">/</span>
+            <span id="bcMonthLabel" class="hidden font-semibold text-slate-900"></span>
+        </nav>
+
+        <!-- ==================== VIEW 1: MEMBERS PAGE ==================== -->
+        <section id="membersView" class="space-y-6">
+            <!-- Add / Edit Member Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 rounded-lg bg-brand-50 text-brand-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                            </svg>
+                        </div>
+                        <h2 id="memberFormTitle" class="text-sm font-bold text-slate-900">Add Member</h2>
+                    </div>
+                    <button id="cancelMemberEditBtn" type="button" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 underline">
+                        Cancel Edit
+                    </button>
+                </div>
+
+                <form id="memberForm" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                    <input type="hidden" id="editMemberId" value="">
+                    <div class="flex-1">
+                        <label for="newMemberName" class="block text-xs font-semibold text-slate-700 mb-1">Member Name <span class="text-rose-500">*</span></label>
+                        <input id="newMemberName" type="text" required placeholder="e.g., Kasun Perera"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    </div>
+                    <div class="flex-1">
+                        <label for="newMemberRole" class="block text-xs font-medium text-slate-600 mb-1">Role / Note <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <input id="newMemberRole" type="text" placeholder="e.g., Security, Operations"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    </div>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span id="memberSubmitText">Add Member</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Members List Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-slate-900">Members</h2>
+                    <p class="text-xs text-slate-500">Click a member name to manage their months & duty logs</p>
+                </div>
+                <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="membersEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 py-12 px-4 text-center">
+                    <p class="text-sm font-semibold text-slate-700">No members added yet</p>
+                    <p class="text-xs text-slate-500 mt-1">Add a member above to get started.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MONTHS PAGE ==================== -->
+        <section id="monthsView" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <button id="backToMembersBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition self-start sm:self-auto shrink-0">
+                    &larr; Back to Members
+                </button>
+                <div>
+                    <h2 id="monthsViewTitle" class="text-xl font-bold text-slate-900">Member Months</h2>
+                    <p class="text-xs text-slate-500">Create or edit a month, then click a month to open its duty log</p>
+                </div>
+            </div>
+
+            <!-- Create / Edit Month Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 rounded-lg bg-brand-50 text-brand-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                            </svg>
+                        </div>
+                        <h3 id="monthFormTitle" class="text-sm font-bold text-slate-900">Create Month</h3>
+                    </div>
+                    <button id="cancelMonthEditBtn" type="button" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 underline">
+                        Cancel Edit
+                    </button>
+                </div>
+
+                <form id="monthForm" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                    <input type="hidden" id="editMonthId" value="">
+                    <div class="flex-1">
+                        <label for="monthKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">Month <span class="text-rose-500">*</span></label>
+                        <input id="monthKeyInput" type="month" required
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    </div>
+                    <div class="flex-1">
+                        <label for="monthLabelInput" class="block text-xs font-medium text-slate-600 mb-1">Custom Label <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <input id="monthLabelInput" type="text" placeholder="e.g., December 2026"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    </div>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span id="monthSubmitText">Create Month</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Months Grid -->
+            <div>
+                <div id="monthsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="monthsEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 py-12 px-4 text-center">
+                    <p class="text-sm font-semibold text-slate-700">No months created for this member yet</p>
+                    <p class="text-xs text-slate-500 mt-1">Create a month above to start logging duty hours.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: DUTY LOG PAGE ==================== -->
+        <div id="dutyLogView" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <button id="backToMonthsBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition self-start sm:self-auto shrink-0">
+                    &larr; Back to Months
+                </button>
+                <div>
+                    <h2 id="dutyLogViewTitle" class="text-xl font-bold text-slate-900">Duty Log</h2>
+                    <p id="dutyLogViewSubtitle" class="text-xs text-slate-500">Record duty start & end times for this month</p>
+                </div>
+            </div>
+
+        <!-- Section 1: Summary Dashboard Cards -->
+        <section aria-label="Summary Dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Shifts -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Shifts Logged</p>
+                    <p id="statTotalShifts" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0</p>
+                    <p id="statUniqueMembers" class="mt-1 text-xs text-slate-500">0 unique members</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-100 text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Regular Duty Hours -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Regular Duty Hours</p>
+                    <p id="statRegularHours" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0.00 <span class="text-sm font-medium text-slate-500">hrs</span></p>
+                    <p id="statRegularFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Overtime Hours -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Overtime (OT) Hours</p>
+                    <p id="statOtHours" class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600">0.00 <span class="text-sm font-medium text-amber-500">hrs</span></p>
+                    <p id="statOtFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Grand Total Hours -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Grand Total Hours</p>
+                    <p id="statGrandTotal" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0.00 <span class="text-sm font-medium text-slate-500">hrs</span></p>
+                    <p id="statGrandFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-brand-50 text-brand-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Settings Bar & Add/Edit Duty Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Threshold Configuration (4 cols on desktop) -->
+            <div class="lg:col-span-4 space-y-6">
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="p-1.5 rounded-lg bg-slate-100 text-slate-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-sm font-bold text-slate-900">Shift Threshold Settings</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5">
+                                Normal Duty Schedule (Regular Hours Window)
+                            </label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="normalStartTime" class="block text-[11px] font-medium text-slate-500 mb-1">Normal Start</label>
+                                    <input id="normalStartTime" type="time" value="06:30"
+                                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                </div>
+                                <div>
+                                    <label for="normalEndTime" class="block text-[11px] font-medium text-slate-500 mb-1">Normal End</label>
+                                    <input id="normalEndTime" type="time" value="21:00"
+                                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                </div>
+                            </div>
+                            <p id="normalWindowDisplay" class="mt-2 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 rounded-lg px-2.5 py-1.5">
+                                Normal window: 14.50 hrs (14h 30m)
+                            </p>
+                            <p class="mt-1.5 text-[11px] text-slate-500">Time worked inside this window is Regular Duty. Time before or after is Overtime (OT). Overnight shifts are supported.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Add / Edit Duty Entry Form (8 cols on desktop) -->
+            <div class="lg:col-span-8">
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <div id="formIconBg" class="p-1.5 rounded-lg bg-brand-50 text-brand-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                            </div>
+                            <h2 id="formTitle" class="text-sm font-bold text-slate-900">Add Duty Entry</h2>
+                        </div>
+                        <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 underline">
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <form id="dutyForm" class="space-y-4">
+                        <input type="hidden" id="editEntryId" value="">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Start Time (Required) -->
+                            <div>
+                                <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty Start Time <span class="text-rose-500">*</span></label>
+                                <input id="startTime" type="time" value="06:30" required
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <!-- End Time (Required) -->
+                            <div>
+                                <label for="endTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty End Time <span class="text-rose-500">*</span></label>
+                                <input id="endTime" type="time" value="21:00" required
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <!-- Date (Optional) -->
+                            <div>
+                                <label for="dutyDate" class="block text-xs font-medium text-slate-600 mb-1">Date <span class="text-slate-400 font-normal">(Optional)</span></label>
+                                <input id="dutyDate" type="date"
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <!-- Member Name (Optional) -->
+                            <div class="sm:col-span-2 lg:col-span-1">
+                                <label for="memberName" class="block text-xs font-medium text-slate-600 mb-1">Member Name <span class="text-slate-400 font-normal">(Optional)</span></label>
+                                <input id="memberName" type="text" placeholder="e.g., Alex Rivera"
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
+                            <!-- Notes / Role (Optional) -->
+                            <div class="sm:col-span-2">
+                                <label for="notes" class="block text-xs font-medium text-slate-600 mb-1">Notes / Role <span class="text-slate-400 font-normal">(Optional)</span></label>
+                                <input id="notes" type="text" placeholder="e.g., Night Shift, Security"
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Preview & Submit Button -->
+                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100">
+                            <div id="livePreview" class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                                <span class="inline-flex items-center gap-1 text-slate-400 italic">
+                                    Enter start & end times to preview calculation (supports overnight shifts).
+                                </span>
+                            </div>
+
+                            <button id="submitBtn" type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 active:scale-[0.98] transition shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                <span id="submitBtnText">Add Entry</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <!-- Section 3: Duty Log Table -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Table Toolbar -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Duty Log</h2>
+                    <p class="text-xs text-slate-500">All recorded shifts with automatic regular & OT breakdown</p>
+                </div>
+
+                <!-- Search & Date Filter -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                        <input id="searchInput" type="text" placeholder="Search member or notes..."
+                            class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    </div>
+                    <input id="filterDate" type="date" aria-label="Filter by date"
+                        class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                    <button id="resetFiltersBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <th class="px-4 sm:px-5 py-3.5">Member</th>
+                            <th class="px-4 py-3.5">Date</th>
+                            <th class="px-4 py-3.5">Start Time</th>
+                            <th class="px-4 py-3.5">End Time</th>
+                            <th class="px-4 py-3.5">Total Duration</th>
+                            <th class="px-4 py-3.5">Regular Hours</th>
+                            <th class="px-4 py-3.5">OT Hours</th>
+                            <th class="px-4 sm:px-5 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dutyTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rows rendered dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">No duty entries found</p>
+                <p class="text-xs text-slate-500 mt-1">Add a new shift above or adjust your search filters.</p>
+            </div>
+        </section>
+        </div> <!-- End dutyLogView -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
+        Duty & Overtime Hours Calculator &bull; Data is saved to a local SQLite database.
+    </footer>
+
+    <!-- Custom Confirmation Modal (replaces alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6 animate-fade-in">
+            <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+            <p id="confirmModalMessage" class="mt-2 text-sm text-slate-600">Are you sure you want to proceed?</p>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <button id="confirmCancelBtn" type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Cancel
+                </button>
+                <button id="confirmOkBtn" type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Member Modal -->
+    <div id="editMemberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">Edit Member</h3>
+                <button type="button" data-close-modal="editMemberModal" class="text-slate-400 hover:text-slate-600 transition">&times;</button>
+            </div>
+            <form id="editMemberModalForm" class="space-y-4">
+                <input type="hidden" id="modalEditMemberId" value="">
+                <div>
+                    <label for="modalMemberName" class="block text-xs font-semibold text-slate-700 mb-1">Member Name <span class="text-rose-500">*</span></label>
+                    <input id="modalMemberName" type="text" required
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+                <div>
+                    <label for="modalMemberRole" class="block text-xs font-medium text-slate-600 mb-1">Role / Note <span class="text-slate-400 font-normal">(Optional)</span></label>
+                    <input id="modalMemberRole" type="text"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="editMemberModal"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">
+                        Save Member
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Month Modal -->
+    <div id="editMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">Edit Month</h3>
+                <button type="button" data-close-modal="editMonthModal" class="text-slate-400 hover:text-slate-600 transition">&times;</button>
+            </div>
+            <form id="editMonthModalForm" class="space-y-4">
+                <input type="hidden" id="modalEditMonthId" value="">
+                <div>
+                    <label for="modalMonthKey" class="block text-xs font-semibold text-slate-700 mb-1">Month <span class="text-rose-500">*</span></label>
+                    <input id="modalMonthKey" type="month" required
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+                <div>
+                    <label for="modalMonthLabel" class="block text-xs font-medium text-slate-600 mb-1">Custom Label <span class="text-slate-400 font-normal">(Optional)</span></label>
+                    <input id="modalMonthLabel" type="text"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="editMonthModal"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">
+                        Save Month
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Duty Entry Modal -->
+    <div id="editDutyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">Edit Duty Entry</h3>
+                <button type="button" data-close-modal="editDutyModal" class="text-slate-400 hover:text-slate-600 transition">&times;</button>
+            </div>
+            <form id="editDutyModalForm" class="space-y-4">
+                <input type="hidden" id="modalEditEntryId" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="modalStartTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty Start Time <span class="text-rose-500">*</span></label>
+                        <input id="modalStartTime" type="time" required
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <div>
+                        <label for="modalEndTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty End Time <span class="text-rose-500">*</span></label>
+                        <input id="modalEndTime" type="time" required
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="modalDutyDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+                        <input id="modalDutyDate" type="date"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="modalMemberName" class="block text-xs font-medium text-slate-600 mb-1">Member Name</label>
+                        <input id="modalMemberName" type="text"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="modalNotes" class="block text-xs font-medium text-slate-600 mb-1">Notes / Role</label>
+                        <input id="modalNotes" type="text"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-close-modal="editDutyModal"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Application JavaScript -->
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Storage Keys ---
+            const STORAGE_KEY_ENTRIES = 'duty_calc_entries_v1';
+            const STORAGE_KEY_SETTINGS = 'duty_calc_settings_v1';
+            const STORAGE_KEY_MEMBERS = 'duty_calc_members_v1';
+            const STORAGE_KEY_MONTHS = 'duty_calc_months_v1';
+            const STORAGE_KEY_PENDING_SYNC = 'duty_calc_pending_sync_v1';
+
+            // --- Application State ---
+            let members = [];
+            let months = [];
+            let entries = [];
+            let currentView = 'members'; // 'members' | 'months' | 'duty'
+            let selectedMemberId = null;
+            let selectedMonthId = null;
+            let settings = {
+                normalStartTime: '06:30', // Default normal duty start (6:30 AM)
+                normalEndTime: '21:00',   // Default normal duty end (9:00 PM)
+                defaultBreak: 0           // Default 0 mins unpaid break
+            };
+            let confirmCallback = null;
+
+            // --- DOM Elements ---
+            const els = {
+                // Navigation & Views
+                navHomeBtn: document.getElementById('navHomeBtn'),
+                bcMemberSep: document.getElementById('bcMemberSep'),
+                navMemberBtn: document.getElementById('navMemberBtn'),
+                bcMonthSep: document.getElementById('bcMonthSep'),
+                bcMonthLabel: document.getElementById('bcMonthLabel'),
+                membersView: document.getElementById('membersView'),
+                monthsView: document.getElementById('monthsView'),
+                dutyLogView: document.getElementById('dutyLogView'),
+                // Members Page
+                memberForm: document.getElementById('memberForm'),
+                editMemberId: document.getElementById('editMemberId'),
+                memberFormTitle: document.getElementById('memberFormTitle'),
+                memberSubmitText: document.getElementById('memberSubmitText'),
+                cancelMemberEditBtn: document.getElementById('cancelMemberEditBtn'),
+                newMemberName: document.getElementById('newMemberName'),
+                newMemberRole: document.getElementById('newMemberRole'),
+                membersGrid: document.getElementById('membersGrid'),
+                membersEmptyState: document.getElementById('membersEmptyState'),
+                // Months Page
+                monthsViewTitle: document.getElementById('monthsViewTitle'),
+                backToMembersBtn: document.getElementById('backToMembersBtn'),
+                monthForm: document.getElementById('monthForm'),
+                editMonthId: document.getElementById('editMonthId'),
+                monthFormTitle: document.getElementById('monthFormTitle'),
+                monthSubmitText: document.getElementById('monthSubmitText'),
+                cancelMonthEditBtn: document.getElementById('cancelMonthEditBtn'),
+                monthKeyInput: document.getElementById('monthKeyInput'),
+                monthLabelInput: document.getElementById('monthLabelInput'),
+                monthsGrid: document.getElementById('monthsGrid'),
+                monthsEmptyState: document.getElementById('monthsEmptyState'),
+                // Duty Log Page Header
+                dutyLogViewTitle: document.getElementById('dutyLogViewTitle'),
+                dutyLogViewSubtitle: document.getElementById('dutyLogViewSubtitle'),
+                backToMonthsBtn: document.getElementById('backToMonthsBtn'),
+                // Settings & Duty Form
+                normalStartTime: document.getElementById('normalStartTime'),
+                normalEndTime: document.getElementById('normalEndTime'),
+                normalWindowDisplay: document.getElementById('normalWindowDisplay'),
+                dutyForm: document.getElementById('dutyForm'),
+                editEntryId: document.getElementById('editEntryId'),
+                formTitle: document.getElementById('formTitle'),
+                formIconBg: document.getElementById('formIconBg'),
+                cancelEditBtn: document.getElementById('cancelEditBtn'),
+                submitBtnText: document.getElementById('submitBtnText'),
+                memberName: document.getElementById('memberName'),
+                dutyDate: document.getElementById('dutyDate'),
+                startTime: document.getElementById('startTime'),
+                endTime: document.getElementById('endTime'),
+                notes: document.getElementById('notes'),
+                livePreview: document.getElementById('livePreview'),
+                dutyTableBody: document.getElementById('dutyTableBody'),
+                emptyState: document.getElementById('emptyState'),
+                searchInput: document.getElementById('searchInput'),
+                filterDate: document.getElementById('filterDate'),
+                resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+                exportCsvBtn: document.getElementById('exportCsvBtn'),
+                clearAllBtn: document.getElementById('clearAllBtn'),
+                // Stats
+                statTotalShifts: document.getElementById('statTotalShifts'),
+                statUniqueMembers: document.getElementById('statUniqueMembers'),
+                statRegularHours: document.getElementById('statRegularHours'),
+                statRegularFormatted: document.getElementById('statRegularFormatted'),
+                statOtHours: document.getElementById('statOtHours'),
+                statOtFormatted: document.getElementById('statOtFormatted'),
+                statGrandTotal: document.getElementById('statGrandTotal'),
+                statGrandFormatted: document.getElementById('statGrandFormatted'),
+                // Modal
+                confirmModal: document.getElementById('confirmModal'),
+                confirmModalTitle: document.getElementById('confirmModalTitle'),
+                confirmModalMessage: document.getElementById('confirmModalMessage'),
+                confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+                confirmOkBtn: document.getElementById('confirmOkBtn'),
+                editMemberModal: document.getElementById('editMemberModal'),
+                editMemberModalForm: document.getElementById('editMemberModalForm'),
+                modalEditMemberId: document.getElementById('modalEditMemberId'),
+                modalMemberName: document.getElementById('modalMemberName'),
+                modalMemberRole: document.getElementById('modalMemberRole'),
+                editMonthModal: document.getElementById('editMonthModal'),
+                editMonthModalForm: document.getElementById('editMonthModalForm'),
+                modalEditMonthId: document.getElementById('modalEditMonthId'),
+                modalMonthKey: document.getElementById('modalMonthKey'),
+                modalMonthLabel: document.getElementById('modalMonthLabel'),
+                editDutyModal: document.getElementById('editDutyModal'),
+                editDutyModalForm: document.getElementById('editDutyModalForm'),
+                modalEditEntryId: document.getElementById('modalEditEntryId'),
+                modalStartTime: document.getElementById('modalStartTime'),
+                modalEndTime: document.getElementById('modalEndTime'),
+                modalDutyDate: document.getElementById('modalDutyDate'),
+                modalMemberName: document.getElementById('modalMemberName'),
+                modalNotes: document.getElementById('modalNotes'),
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            // --- Utility Functions ---
+            function getTodayISO() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function getCurrentMonthKey() {
+                return getTodayISO().slice(0, 7);
+            }
+
+            function formatMonthKey(monthKey) {
+                if (!monthKey || !monthKey.includes('-')) return monthKey || 'Month';
+                const [y, m] = monthKey.split('-').map(Number);
+                const d = new Date(y, m - 1, 1);
+                return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            }
+
+            function genId(prefix = 'id') {
+                return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+            }
+
+            /**
+             * Calculates total, regular, and overtime hours based on the configured
+             * normal duty schedule window (supports overnight shifts & unpaid breaks).
+             */
+            function calculateShift(startTimeStr, endTimeStr, breakMins, normalStartStr, normalEndStr) {
+                if (!startTimeStr || !endTimeStr) return null;
+
+                const toMins = (timeStr) => {
+                    const [h, m] = timeStr.split(':').map(Number);
+                    return h * 60 + m;
+                };
+
+                let shiftStart = toMins(startTimeStr);
+                let shiftEnd = toMins(endTimeStr);
+                let isOvernight = false;
+
+                if (shiftEnd <= shiftStart) {
+                    shiftEnd += 24 * 60;
+                    isOvernight = true;
+                }
+
+                let normStart = toMins(normalStartStr || '06:30');
+                let normEnd = toMins(normalEndStr || '21:00');
+                if (normEnd <= normStart) {
+                    normEnd += 24 * 60;
+                }
+
+                // Compute overlap between [shiftStart, shiftEnd] and normal window shifted by -24h, 0, +24h
+                let regularMins = 0;
+                const offsets = [-1440, 0, 1440];
+                for (const offset of offsets) {
+                    const wStart = normStart + offset;
+                    const wEnd = normEnd + offset;
+                    const overlapStart = Math.max(shiftStart, wStart);
+                    const overlapEnd = Math.min(shiftEnd, wEnd);
+                    if (overlapEnd > overlapStart) {
+                        regularMins += (overlapEnd - overlapStart);
+                    }
+                }
+
+                const rawDurationMins = Math.max(0, shiftEnd - shiftStart);
+                // Guard against overlap exceeding raw shift duration
+                regularMins = Math.min(regularMins, rawDurationMins);
+                let otMins = Math.max(0, rawDurationMins - regularMins);
+
+                // Deduct unpaid break minutes from regular hours first, then OT if needed
+                const safeBreakMins = Math.max(0, Number(breakMins) || 0);
+                const breakFromRegular = Math.min(regularMins, safeBreakMins);
+                regularMins -= breakFromRegular;
+                const remainingBreak = safeBreakMins - breakFromRegular;
+                otMins = Math.max(0, otMins - remainingBreak);
+
+                const netDurationMins = regularMins + otMins;
+
+                return {
+                    isOvernight,
+                    netDurationMins,
+                    totalHours: netDurationMins / 60,
+                    regularHours: regularMins / 60,
+                    otHours: otMins / 60,
+                    regularMins: Math.round(regularMins),
+                    otMins: Math.round(otMins)
+                };
+            }
+
+            function updateNormalWindowDisplay() {
+                const start = settings.normalStartTime || '06:30';
+                const end = settings.normalEndTime || '21:00';
+                const [sh, sm] = start.split(':').map(Number);
+                const [eh, em] = end.split(':').map(Number);
+                let sMins = sh * 60 + sm;
+                let eMins = eh * 60 + em;
+                let overnightTag = '';
+                if (eMins <= sMins) {
+                    eMins += 24 * 60;
+                    overnightTag = ' (Overnight)';
+                }
+                const durMins = eMins - sMins;
+                els.normalWindowDisplay.textContent = `Normal window: ${formatDecimal(durMins / 60)} hrs (${formatHrsMins(durMins)})${overnightTag}`;
+            }
+
+            function formatDecimal(hours) {
+                return Number(hours || 0).toFixed(2);
+            }
+
+            function formatHrsMins(totalMins) {
+                const mins = Math.max(0, Math.round(totalMins));
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                return `${h}h ${m}m`;
+            }
+
+            function escapeHtml(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                const colors = type === 'error'
+                    ? 'bg-rose-600 text-white'
+                    : type === 'info'
+                        ? 'bg-slate-800 text-white'
+                        : 'bg-emerald-600 text-white';
+
+                toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-fade-in pointer-events-auto flex items-center gap-2`;
+                toast.textContent = message;
+                els.toastContainer.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, 2600);
+            }
+
+            function openConfirmModal(title, message, onConfirm) {
+                els.confirmModalTitle.textContent = title;
+                els.confirmModalMessage.textContent = message;
+                confirmCallback = onConfirm;
+                els.confirmModal.classList.remove('hidden');
+                els.confirmModal.classList.add('flex');
+            }
+
+            function closeConfirmModal() {
+                els.confirmModal.classList.add('hidden');
+                els.confirmModal.classList.remove('flex');
+                confirmCallback = null;
+            }
+
+            function openModal(modalEl) {
+                modalEl.classList.remove('hidden');
+                modalEl.classList.add('flex');
+            }
+
+            function closeModal(modalEl) {
+                modalEl.classList.add('hidden');
+                modalEl.classList.remove('flex');
+            }
+
+            // --- Data Persistence ---
+            let databaseInitialized = false;
+            let databaseFailureReported = false;
+            let databaseSaveQueue = Promise.resolve();
+
+            function getStateSnapshot() {
+                return {
+                    members,
+                    months,
+                    entries,
+                    settings
+                };
+            }
+
+            function saveLocalState() {
+                localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(members));
+                localStorage.setItem(STORAGE_KEY_MONTHS, JSON.stringify(months));
+                localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            }
+
+            function persistDatabaseState() {
+                const snapshot = JSON.stringify(getStateSnapshot());
+                databaseSaveQueue = databaseSaveQueue.then(async () => {
+                    const response = await fetch('/api/state', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: snapshot
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Database save failed (${response.status}).`);
+                    }
+                    try {
+                        localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
+                    } catch (storageErr) {
+                        console.error('Error clearing the synced-state marker:', storageErr);
+                    }
+                    if (databaseFailureReported) {
+                        databaseFailureReported = false;
+                        showToast('Database connection restored; changes synced.', 'info');
+                    }
+                }).catch(err => {
+                    console.error('Error saving data to the SQLite database:', err);
+                    try {
+                        localStorage.setItem(STORAGE_KEY_PENDING_SYNC, snapshot);
+                    } catch (storageErr) {
+                        console.error('Error saving unsynced data in the browser:', storageErr);
+                    }
+                    if (!databaseFailureReported) {
+                        databaseFailureReported = true;
+                        showToast('Database save failed. Changes remain in this browser; check that the local server is running.', 'error');
+                    }
+                });
+            }
+
+            function updateSettingsFields() {
+                els.normalStartTime.value = settings.normalStartTime;
+                els.normalEndTime.value = settings.normalEndTime;
+                els.startTime.value = settings.normalStartTime;
+                els.endTime.value = settings.normalEndTime;
+                updateNormalWindowDisplay();
+            }
+
+            function applyDatabaseState(state) {
+                if (!Array.isArray(state.members) || !Array.isArray(state.months) ||
+                    !Array.isArray(state.entries) || !state.settings || typeof state.settings !== 'object') {
+                    throw new Error('The saved database state has an invalid format.');
+                }
+                members = state.members;
+                months = state.months;
+                entries = state.entries;
+                settings = {
+                    normalStartTime: state.settings.normalStartTime || '06:30',
+                    normalEndTime: state.settings.normalEndTime || '21:00',
+                    defaultBreak: Number(state.settings.defaultBreak) || 0
+                };
+            }
+
+            function loadData() {
+                try {
+                    const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                    if (savedSettings) {
+                        const parsed = JSON.parse(savedSettings);
+                        settings = {
+                            normalStartTime: parsed.normalStartTime || '06:30',
+                            normalEndTime: parsed.normalEndTime || '21:00',
+                            defaultBreak: Number(parsed.defaultBreak) || 0
+                        };
+                    }
+                    updateSettingsFields();
+
+                    const savedMembers = localStorage.getItem(STORAGE_KEY_MEMBERS);
+                    const savedMonths = localStorage.getItem(STORAGE_KEY_MONTHS);
+                    const savedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+
+                    members = savedMembers ? JSON.parse(savedMembers) : [];
+                    months = savedMonths ? JSON.parse(savedMonths) : [];
+                    entries = savedEntries ? JSON.parse(savedEntries) : [];
+
+                    // Seed sample data if completely empty
+                    if (members.length === 0 && entries.length === 0) {
+                        const today = getTodayISO();
+                        const monthKey = getCurrentMonthKey();
+                        const m1 = { id: 'mem-1', name: 'Kasun Perera', role: 'Operations' };
+                        const m2 = { id: 'mem-2', name: 'Nimali Silva', role: 'Security' };
+                        members = [m1, m2];
+                        months = [
+                            { id: 'mon-1', memberId: m1.id, monthKey, label: formatMonthKey(monthKey) },
+                            { id: 'mon-2', memberId: m2.id, monthKey, label: formatMonthKey(monthKey) }
+                        ];
+                        entries = [
+                            {
+                                id: 'sample-1',
+                                memberId: m1.id,
+                                monthId: 'mon-1',
+                                memberName: m1.name,
+                                date: today,
+                                startTime: '08:00',
+                                endTime: '17:30',
+                                breakMinutes: 30,
+                                notes: 'Operations Shift'
+                            },
+                            {
+                                id: 'sample-2',
+                                memberId: m2.id,
+                                monthId: 'mon-2',
+                                memberName: m2.name,
+                                date: today,
+                                startTime: '22:00',
+                                endTime: '06:00',
+                                breakMinutes: 0,
+                                notes: 'Overnight Security'
+                            }
+                        ];
+                        saveMembers();
+                        saveMonths();
+                        saveEntries();
+                    } else if (members.length === 0 && entries.length > 0) {
+                        // Migrate legacy flat entries into Members & Months
+                        entries.forEach(entry => {
+                            const name = (entry.memberName || 'Unnamed Member').trim();
+                            let mem = members.find(m => m.name.toLowerCase() === name.toLowerCase());
+                            if (!mem) {
+                                mem = { id: genId('mem'), name, role: '' };
+                                members.push(mem);
+                            }
+                            const mk = (entry.date || getTodayISO()).slice(0, 7);
+                            let mon = months.find(mo => mo.memberId === mem.id && mo.monthKey === mk);
+                            if (!mon) {
+                                mon = { id: genId('mon'), memberId: mem.id, monthKey: mk, label: formatMonthKey(mk) };
+                                months.push(mon);
+                            }
+                            entry.memberId = mem.id;
+                            entry.monthId = mon.id;
+                        });
+                        saveMembers();
+                        saveMonths();
+                        saveEntries();
+                    }
+                } catch (err) {
+                    console.error('Error loading data from localStorage:', err);
+                }
+            }
+
+            function saveMembers() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(members));
+                } catch (err) {
+                    console.error('Error saving members:', err);
+                }
+                if (databaseInitialized) persistDatabaseState();
+            }
+
+            function saveMonths() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_MONTHS, JSON.stringify(months));
+                } catch (err) {
+                    console.error('Error saving months:', err);
+                }
+                if (databaseInitialized) persistDatabaseState();
+            }
+
+            function saveEntries() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+                } catch (err) {
+                    console.error('Error saving entries:', err);
+                }
+                if (databaseInitialized) persistDatabaseState();
+            }
+
+            function saveSettings() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                } catch (err) {
+                    console.error('Error saving settings:', err);
+                }
+                if (databaseInitialized) persistDatabaseState();
+            }
+
+            async function initializeApp() {
+                loadData();
+                try {
+                    const response = await fetch('/api/state');
+                    if (!response.ok) {
+                        throw new Error(`Database load failed (${response.status}).`);
+                    }
+                    const result = await response.json();
+                    const pendingState = localStorage.getItem(STORAGE_KEY_PENDING_SYNC);
+                    if (pendingState) {
+                        applyDatabaseState(JSON.parse(pendingState));
+                    } else if (result.state) {
+                        applyDatabaseState(result.state);
+                    }
+                    databaseInitialized = true;
+                    try {
+                        saveLocalState();
+                    } catch (err) {
+                        console.error('Error updating the browser data backup:', err);
+                        showToast('Database data loaded, but the browser backup could not be updated.', 'error');
+                    }
+                    updateSettingsFields();
+                    if (!result.state || pendingState) {
+                        persistDatabaseState();
+                    }
+                } catch (err) {
+                    console.error('Error loading data from the SQLite database:', err);
+                    databaseInitialized = true;
+                    databaseFailureReported = true;
+                    showToast('Database unavailable. Using browser data; start the local server to sync.', 'error');
+                }
+
+                bindEvents();
+                updateLivePreview();
+                navigateTo('members');
+            }
+
+            function updateLivePreview() {
+                const startTime = els.startTime.value;
+                const endTime = els.endTime.value;
+
+                if (!startTime || !endTime) {
+                    els.livePreview.innerHTML = `<span class="inline-flex items-center gap-1 text-slate-400 italic">Enter start & end times to preview calculation (supports overnight shifts).</span>`;
+                    return;
+                }
+
+                const calc = calculateShift(startTime, endTime, 0, settings.normalStartTime, settings.normalEndTime);
+                if (!calc) return;
+
+                const overnightBadge = calc.isOvernight
+                    ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]">Overnight (+1d)</span>`
+                    : '';
+
+                els.livePreview.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">Total: <strong>${formatDecimal(calc.totalHours)} hrs</strong> (${formatHrsMins(calc.netDurationMins)})</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Regular: <strong>${formatDecimal(calc.regularHours)} hrs</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-medium">OT: <strong>${formatDecimal(calc.otHours)} hrs</strong></span>
+                    ${overnightBadge}
+                `;
+            }
+            // --- Navigation & View Rendering ---
+            function navigateTo(view, memberId = null, monthId = null) {
+                currentView = view;
+                if (memberId !== null) selectedMemberId = memberId;
+                if (monthId !== null) selectedMonthId = monthId;
+
+                if (view === 'members') {
+                    selectedMemberId = null;
+                    selectedMonthId = null;
+                } else if (view === 'months') {
+                    selectedMonthId = null;
+                }
+
+                // Update view visibility
+                els.membersView.classList.toggle('hidden', view !== 'members');
+                els.monthsView.classList.toggle('hidden', view !== 'months');
+                els.dutyLogView.classList.toggle('hidden', view !== 'duty');
+
+                // Update breadcrumbs
+                const activeMember = members.find(m => m.id === selectedMemberId);
+                const activeMonth = months.find(mo => mo.id === selectedMonthId);
+
+                els.bcMemberSep.classList.toggle('hidden', !activeMember);
+                els.navMemberBtn.classList.toggle('hidden', !activeMember);
+                if (activeMember) {
+                    els.navMemberBtn.textContent = activeMember.name;
+                }
+
+                els.bcMonthSep.classList.toggle('hidden', !activeMonth);
+                els.bcMonthLabel.classList.toggle('hidden', !activeMonth);
+                if (activeMonth) {
+                    els.bcMonthLabel.textContent = activeMonth.label || formatMonthKey(activeMonth.monthKey);
+                }
+
+                if (view === 'members') {
+                    renderMembers();
+                } else if (view === 'months') {
+                    els.monthsViewTitle.textContent = activeMember ? `${activeMember.name} — Months` : 'Member Months';
+                    els.monthKeyInput.value = getCurrentMonthKey();
+                    renderMonths();
+                } else if (view === 'duty') {
+                    const monthText = activeMonth ? (activeMonth.label || formatMonthKey(activeMonth.monthKey)) : '';
+                    els.dutyLogViewTitle.textContent = activeMember ? `${activeMember.name} — ${monthText}` : 'Duty Log';
+                    els.dutyLogViewSubtitle.textContent = `Logged shifts for ${monthText}`;
+                    if (activeMember) els.memberName.value = activeMember.name;
+                    resetForm();
+                    renderAll();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function calcTotalsForEntries(list) {
+                let regMins = 0;
+                let otMins = 0;
+                let netMins = 0;
+                list.forEach(entry => {
+                    const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                    if (calc) {
+                        regMins += calc.regularMins;
+                        otMins += calc.otMins;
+                        netMins += calc.netDurationMins;
+                    }
+                });
+                return { regMins, otMins, netMins };
+            }
+
+            function renderMembers() {
+                els.membersGrid.innerHTML = '';
+                if (members.length === 0) {
+                    els.membersEmptyState.classList.remove('hidden');
+                    return;
+                }
+                els.membersEmptyState.classList.add('hidden');
+
+                members.forEach(member => {
+                    const memberMonths = months.filter(mo => mo.memberId === member.id);
+                    const memberEntries = entries.filter(e => e.memberId === member.id);
+                    const totals = calcTotalsForEntries(memberEntries);
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-brand-300 hover:shadow-md transition flex flex-col justify-between gap-4 cursor-pointer group';
+                    card.setAttribute('data-action', 'open-member');
+                    card.setAttribute('data-id', member.id);
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="text-left flex-1">
+                                <h3 class="text-base font-bold text-slate-900 group-hover:text-brand-600 transition flex items-center gap-1.5">
+                                    ${escapeHtml(member.name)}
+                                    <span class="text-brand-500 text-sm">&rarr;</span>
+                                </h3>
+                                ${member.role ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(member.role)}</p>` : `<p class="text-xs text-slate-400 mt-0.5">No role specified</p>`}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="edit-member" data-id="${escapeHtml(member.id)}"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Member">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                                    </svg>
+                                </button>
+                                <button type="button" data-action="delete-member" data-id="${escapeHtml(member.id)}"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Member">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-slate-400">Months</p>
+                                <p class="text-sm font-bold text-slate-800">${memberMonths.length}</p>
+                            </div>
+                            <div class="bg-emerald-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-emerald-600">Regular</p>
+                                <p class="text-sm font-bold text-emerald-700">${formatDecimal(totals.regMins / 60)}h</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-amber-600">OT</p>
+                                <p class="text-sm font-bold text-amber-700">${formatDecimal(totals.otMins / 60)}h</p>
+                            </div>
+                        </div>
+                    `;
+                    els.membersGrid.appendChild(card);
+                });
+            }
+
+            function renderMonths() {
+                els.monthsGrid.innerHTML = '';
+                const memberMonths = months
+                    .filter(mo => mo.memberId === selectedMemberId)
+                    .sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+
+                if (memberMonths.length === 0) {
+                    els.monthsEmptyState.classList.remove('hidden');
+                    return;
+                }
+                els.monthsEmptyState.classList.add('hidden');
+
+                memberMonths.forEach(mon => {
+                    const monEntries = entries.filter(e => e.monthId === mon.id);
+                    const totals = calcTotalsForEntries(monEntries);
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-brand-300 hover:shadow-md transition flex flex-col justify-between gap-4 cursor-pointer group';
+                    card.setAttribute('data-action', 'open-month');
+                    card.setAttribute('data-id', mon.id);
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="text-left flex-1">
+                                <h3 class="text-base font-bold text-slate-900 group-hover:text-brand-600 transition flex items-center gap-1.5">
+                                    ${escapeHtml(mon.label || formatMonthKey(mon.monthKey))}
+                                    <span class="text-brand-500 text-sm">&rarr;</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(mon.monthKey)} &bull; ${monEntries.length} shift${monEntries.length === 1 ? '' : 's'}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="edit-month" data-id="${escapeHtml(mon.id)}"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Month">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                                    </svg>
+                                </button>
+                                <button type="button" data-action="delete-month" data-id="${escapeHtml(mon.id)}"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Month">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-slate-400">Total</p>
+                                <p class="text-sm font-bold text-slate-800">${formatDecimal(totals.netMins / 60)}h</p>
+                            </div>
+                            <div class="bg-emerald-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-emerald-600">Regular</p>
+                                <p class="text-sm font-bold text-emerald-700">${formatDecimal(totals.regMins / 60)}h</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-xl p-2">
+                                <p class="text-[10px] font-semibold uppercase text-amber-600">OT</p>
+                                <p class="text-sm font-bold text-amber-700">${formatDecimal(totals.otMins / 60)}h</p>
+                            </div>
+                        </div>
+                    `;
+                    els.monthsGrid.appendChild(card);
+                });
+            }
+
+            function resetMemberForm() {
+                els.memberForm.reset();
+                els.editMemberId.value = '';
+                els.memberFormTitle.textContent = 'Add Member';
+                els.memberSubmitText.textContent = 'Add Member';
+                els.cancelMemberEditBtn.classList.add('hidden');
+            }
+
+            function resetMonthForm() {
+                els.monthForm.reset();
+                els.editMonthId.value = '';
+                els.monthKeyInput.value = getCurrentMonthKey();
+                els.monthFormTitle.textContent = 'Create Month';
+                els.monthSubmitText.textContent = 'Create Month';
+                els.cancelMonthEditBtn.classList.add('hidden');
+            }
+
+            function getFilteredEntries() {
+                const query = els.searchInput.value.trim().toLowerCase();
+                const dateFilter = els.filterDate.value;
+
+                return entries.filter(entry => {
+                    const matchesScope = !selectedMonthId || entry.monthId === selectedMonthId;
+                    const matchesText = !query
+                        || (entry.memberName && entry.memberName.toLowerCase().includes(query))
+                        || (entry.notes && entry.notes.toLowerCase().includes(query));
+                    const matchesDate = !dateFilter || entry.date === dateFilter;
+                    return matchesScope && matchesText && matchesDate;
+                });
+            }
+
+            function renderAll() {
+                const filtered = getFilteredEntries();
+
+                // Show/hide reset filters button
+                if (els.searchInput.value.trim() || els.filterDate.value) {
+                    els.resetFiltersBtn.classList.remove('hidden');
+                } else {
+                    els.resetFiltersBtn.classList.add('hidden');
+                }
+
+                // Calculate Totals (based on filtered view)
+                let totalRegMins = 0;
+                let totalOtMins = 0;
+                let totalNetMins = 0;
+                const uniqueMembers = new Set();
+
+                els.dutyTableBody.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    els.emptyState.classList.remove('hidden');
+                } else {
+                    els.emptyState.classList.add('hidden');
+
+                    filtered.forEach(entry => {
+                        uniqueMembers.add(entry.memberName.trim().toLowerCase());
+                        const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+
+                        if (calc) {
+                            totalRegMins += calc.regularMins;
+                            totalOtMins += calc.otMins;
+                            totalNetMins += calc.netDurationMins;
+                        }
+
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50/80 transition-colors';
+
+                        const otCellHtml = (calc && calc.otHours > 0)
+                            ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs">
+                                    ${formatDecimal(calc.otHours)} hrs
+                                    <span class="ml-1 font-normal text-amber-600">(${formatHrsMins(calc.otMins)})</span>
+                               </span>`
+                            : `<span class="text-slate-400 text-xs font-medium">0.00 hrs</span>`;
+
+                        const overnightTag = (calc && calc.isOvernight)
+                            ? `<span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-100" title="Overnight shift ending next day">+1d</span>`
+                            : '';
+
+                        tr.innerHTML = `
+                            <td class="px-4 sm:px-5 py-3.5">
+                                <div class="font-semibold text-slate-900">${escapeHtml(entry.memberName)}</div>
+                                ${entry.notes ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(entry.notes)}</div>` : ''}
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap">${escapeHtml(entry.date)}</td>
+                            <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap font-mono text-xs">${escapeHtml(entry.startTime)}</td>
+                            <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap font-mono text-xs">${escapeHtml(entry.endTime)}${overnightTag}</td>
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <div class="font-semibold text-slate-900 text-xs">${calc ? formatDecimal(calc.totalHours) : '0.00'} hrs</div>
+                                <div class="text-[11px] text-slate-500">${calc ? formatHrsMins(calc.netDurationMins) : '0h 0m'}</div>
+                            </td>
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <div class="font-semibold text-emerald-700 text-xs">${calc ? formatDecimal(calc.regularHours) : '0.00'} hrs</div>
+                                <div class="text-[11px] text-slate-500">${calc ? formatHrsMins(calc.regularMins) : '0h 0m'}</div>
+                            </td>
+                            <td class="px-4 py-3.5 whitespace-nowrap">${otCellHtml}</td>
+                            <td class="px-4 sm:px-5 py-3.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-action="edit" data-id="${escapeHtml(entry.id)}"
+                                        class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Entry">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-action="delete" data-id="${escapeHtml(entry.id)}"
+                                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Entry">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        els.dutyTableBody.appendChild(tr);
+                    });
+                }
+
+                // Update Summary Dashboard Cards
+                els.statTotalShifts.textContent = filtered.length;
+                els.statUniqueMembers.textContent = `${uniqueMembers.size} unique member${uniqueMembers.size === 1 ? '' : 's'}`;
+
+                els.statRegularHours.innerHTML = `${formatDecimal(totalRegMins / 60)} <span class="text-sm font-medium text-slate-500">hrs</span>`;
+                els.statRegularFormatted.textContent = formatHrsMins(totalRegMins);
+
+                els.statOtHours.innerHTML = `${formatDecimal(totalOtMins / 60)} <span class="text-sm font-medium text-amber-500">hrs</span>`;
+                els.statOtFormatted.textContent = formatHrsMins(totalOtMins);
+
+                els.statGrandTotal.innerHTML = `${formatDecimal(totalNetMins / 60)} <span class="text-sm font-medium text-slate-500">hrs</span>`;
+                els.statGrandFormatted.textContent = formatHrsMins(totalNetMins);
+            }
+
+            // --- Form Actions ---
+            function resetForm() {
+                const activeMember = members.find(m => m.id === selectedMemberId);
+                els.dutyForm.reset();
+                els.editEntryId.value = '';
+                els.memberName.value = activeMember ? activeMember.name : '';
+                els.dutyDate.value = getTodayISO();
+                els.startTime.value = settings.normalStartTime || '06:30';
+                els.endTime.value = settings.normalEndTime || '21:00';
+                els.formTitle.textContent = 'Add Duty Entry';
+                els.submitBtnText.textContent = 'Add Entry';
+                els.cancelEditBtn.classList.add('hidden');
+                els.formIconBg.className = 'p-1.5 rounded-lg bg-brand-50 text-brand-600';
+                updateLivePreview();
+            }
+
+            function startEditEntry(id) {
+                const entry = entries.find(e => e.id === id);
+                if (!entry) return;
+
+                els.modalEditEntryId.value = entry.id;
+                els.modalMemberName.value = entry.memberName || '';
+                els.modalDutyDate.value = entry.date || '';
+                els.modalStartTime.value = entry.startTime || '';
+                els.modalEndTime.value = entry.endTime || '';
+                els.modalNotes.value = entry.notes || '';
+                openModal(els.editDutyModal);
+            }
+
+            function exportToCsv() {
+                if (entries.length === 0) {
+                    showToast('No entries to export.', 'info');
+                    return;
+                }
+
+                const headers = [
+                    'Member Name',
+                    'Date',
+                    'Start Time',
+                    'End Time',
+                    'Total Hours (Decimal)',
+                    'Total Duration (H:M)',
+                    'Regular Hours (Decimal)',
+                    'OT Hours (Decimal)',
+                    'Notes / Role'
+                ];
+
+                const rows = entries.map(entry => {
+                    const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                    return [
+                        `"${(entry.memberName || '').replace(/"/g, '""')}"`,
+                        entry.date,
+                        entry.startTime,
+                        entry.endTime,
+                        calc ? formatDecimal(calc.totalHours) : '0.00',
+                        calc ? formatHrsMins(calc.netDurationMins) : '0h 0m',
+                        calc ? formatDecimal(calc.regularHours) : '0.00',
+                        calc ? formatDecimal(calc.otHours) : '0.00',
+                        `"${(entry.notes || '').replace(/"/g, '""')}"`
+                    ].join(',');
+                });
+
+                const csvContent = [headers.join(','), ...rows].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `duty_hours_log_${getTodayISO()}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('CSV exported successfully!');
+            }
+
+            // --- Event Listeners ---
+            function bindEvents() {
+                // Navigation & Breadcrumbs
+                els.navHomeBtn.addEventListener('click', () => navigateTo('members'));
+                els.backToMembersBtn.addEventListener('click', () => navigateTo('members'));
+                els.navMemberBtn.addEventListener('click', () => {
+                    if (selectedMemberId) navigateTo('months', selectedMemberId);
+                });
+                els.backToMonthsBtn.addEventListener('click', () => {
+                    if (selectedMemberId) navigateTo('months', selectedMemberId);
+                });
+
+                // Members Form
+                els.memberForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = els.newMemberName.value.trim();
+                    const role = els.newMemberRole.value.trim();
+                    if (!name) {
+                        showToast('Please enter a member name.', 'error');
+                        return;
+                    }
+                    const editId = els.editMemberId.value;
+                    if (editId) {
+                        const idx = members.findIndex(m => m.id === editId);
+                        if (idx !== -1) {
+                            members[idx] = { ...members[idx], name, role };
+                            entries.forEach(en => { if (en.memberId === editId) en.memberName = name; });
+                            saveEntries();
+                            showToast('Member updated.');
+                        }
+                    } else {
+                        members.push({ id: genId('mem'), name, role });
+                        showToast('Member added.');
+                    }
+                    saveMembers();
+                    resetMemberForm();
+                    renderMembers();
+                });
+                els.cancelMemberEditBtn.addEventListener('click', resetMemberForm);
+
+                els.membersGrid.addEventListener('click', (e) => {
+                    const target = e.target.closest('[data-action]');
+                    if (!target) return;
+                    const action = target.getAttribute('data-action');
+                    const id = target.getAttribute('data-id');
+                    const member = members.find(m => m.id === id);
+                    if (!member) return;
+
+                    if (action === 'open-member') {
+                        navigateTo('months', id);
+                    } else if (action === 'edit-member') {
+                        els.modalEditMemberId.value = member.id;
+                        els.modalMemberName.value = member.name;
+                        els.modalMemberRole.value = member.role || '';
+                        openModal(els.editMemberModal);
+                    } else if (action === 'delete-member') {
+                        openConfirmModal(
+                            'Delete Member',
+                            `Delete "${member.name}" and all of their months and duty logs?`,
+                            () => {
+                                members = members.filter(m => m.id !== id);
+                                months = months.filter(mo => mo.memberId !== id);
+                                entries = entries.filter(en => en.memberId !== id);
+                                saveMembers();
+                                saveMonths();
+                                saveEntries();
+                                resetMemberForm();
+                                renderMembers();
+                                showToast('Member deleted.', 'info');
+                            }
+                        );
+                    }
+                });
+
+                // Months Form
+                els.monthForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (!selectedMemberId) return;
+                    const monthKey = els.monthKeyInput.value;
+                    if (!monthKey) {
+                        showToast('Please select a month.', 'error');
+                        return;
+                    }
+                    const label = els.monthLabelInput.value.trim() || formatMonthKey(monthKey);
+                    const editId = els.editMonthId.value;
+                    if (editId) {
+                        const idx = months.findIndex(mo => mo.id === editId);
+                        if (idx !== -1) {
+                            months[idx] = { ...months[idx], monthKey, label };
+                            showToast('Month updated.');
+                        }
+                    } else {
+                        months.push({ id: genId('mon'), memberId: selectedMemberId, monthKey, label });
+                        showToast('Month created.');
+                    }
+                    saveMonths();
+                    resetMonthForm();
+                    renderMonths();
+                });
+                els.cancelMonthEditBtn.addEventListener('click', resetMonthForm);
+
+                els.monthsGrid.addEventListener('click', (e) => {
+                    const target = e.target.closest('[data-action]');
+                    if (!target) return;
+                    const action = target.getAttribute('data-action');
+                    const id = target.getAttribute('data-id');
+                    const mon = months.find(mo => mo.id === id);
+                    if (!mon) return;
+
+                    if (action === 'open-month') {
+                        navigateTo('duty', selectedMemberId, id);
+                    } else if (action === 'edit-month') {
+                        els.modalEditMonthId.value = mon.id;
+                        els.modalMonthKey.value = mon.monthKey;
+                        els.modalMonthLabel.value = mon.label || '';
+                        openModal(els.editMonthModal);
+                    } else if (action === 'delete-month') {
+                        openConfirmModal(
+                            'Delete Month',
+                            `Delete "${mon.label || formatMonthKey(mon.monthKey)}" and all its duty entries?`,
+                            () => {
+                                months = months.filter(mo => mo.id !== id);
+                                entries = entries.filter(en => en.monthId !== id);
+                                saveMonths();
+                                saveEntries();
+                                resetMonthForm();
+                                renderMonths();
+                                showToast('Month deleted.', 'info');
+                            }
+                        );
+                    }
+                });
+
+                // Settings inputs
+                els.normalStartTime.addEventListener('input', () => {
+                    if (els.normalStartTime.value) {
+                        settings.normalStartTime = els.normalStartTime.value;
+                        saveSettings();
+                        updateNormalWindowDisplay();
+                        updateLivePreview();
+                        renderAll();
+                    }
+                });
+
+                els.normalEndTime.addEventListener('input', () => {
+                    if (els.normalEndTime.value) {
+                        settings.normalEndTime = els.normalEndTime.value;
+                        saveSettings();
+                        updateNormalWindowDisplay();
+                        updateLivePreview();
+                        renderAll();
+                    }
+                });
+
+                // Live calculation preview
+                [els.startTime, els.endTime].forEach(input => {
+                    input.addEventListener('input', updateLivePreview);
+                });
+
+                // Form Submit (Add or Update)
+                els.dutyForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+
+                    const startTime = els.startTime.value;
+                    const endTime = els.endTime.value;
+
+                    if (!startTime || !endTime) {
+                        showToast('Please enter both Duty Start Time and End Time.', 'error');
+                        return;
+                    }
+
+                    const memberName = els.memberName.value.trim() || 'Unnamed Member';
+                    const date = els.dutyDate.value || getTodayISO();
+                    const breakMinutes = 0;
+                    const notes = els.notes.value.trim();
+
+                    const editId = els.editEntryId.value;
+                    if (editId) {
+                        const idx = entries.findIndex(item => item.id === editId);
+                        if (idx !== -1) {
+                            entries[idx] = {
+                                ...entries[idx],
+                                id: editId,
+                                memberId: selectedMemberId,
+                                monthId: selectedMonthId,
+                                memberName,
+                                date,
+                                startTime,
+                                endTime,
+                                breakMinutes,
+                                notes
+                            };
+                            showToast('Duty entry updated.');
+                        }
+                    } else {
+                        const newEntry = {
+                            id: genId('id'),
+                            memberId: selectedMemberId,
+                            monthId: selectedMonthId,
+                            memberName,
+                            date,
+                            startTime,
+                            endTime,
+                            breakMinutes,
+                            notes
+                        };
+                        entries.unshift(newEntry);
+                        showToast('Duty entry added.');
+                    }
+
+                    saveEntries();
+                    resetForm();
+                    renderAll();
+                });
+
+                els.cancelEditBtn.addEventListener('click', resetForm);
+
+                // Table Action Buttons (Edit / Delete) via Event Delegation
+                els.dutyTableBody.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const action = btn.getAttribute('data-action');
+                    const id = btn.getAttribute('data-id');
+
+                    if (action === 'edit') {
+                        startEditEntry(id);
+                    } else if (action === 'delete') {
+                        const target = entries.find(item => item.id === id);
+                        openConfirmModal(
+                            'Delete Duty Entry',
+                            `Are you sure you want to delete the shift for "${target ? target.memberName : 'this member'}"?`,
+                            () => {
+                                entries = entries.filter(item => item.id !== id);
+                                if (els.editEntryId.value === id) resetForm();
+                                saveEntries();
+                                renderAll();
+                                showToast('Entry deleted.', 'info');
+                            }
+                        );
+                    }
+                });
+
+                // Search & Filters
+                els.searchInput.addEventListener('input', renderAll);
+                els.filterDate.addEventListener('input', renderAll);
+                els.resetFiltersBtn.addEventListener('click', () => {
+                    els.searchInput.value = '';
+                    els.filterDate.value = '';
+                    renderAll();
+                });
+
+                // Header Buttons
+                els.exportCsvBtn.addEventListener('click', exportToCsv);
+                els.clearAllBtn.addEventListener('click', () => {
+                    if (entries.length === 0) {
+                        showToast('Duty log is already empty.', 'info');
+                        return;
+                    }
+                    openConfirmModal(
+                        'Clear All Entries',
+                        'This will permanently remove all logged shifts from the local database. Are you sure?',
+                        () => {
+                            entries = [];
+                            saveEntries();
+                            resetForm();
+                            renderAll();
+                            showToast('All entries cleared.', 'info');
+                        }
+                    );
+                });
+
+                // Modal Buttons
+                els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+                els.confirmOkBtn.addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    closeConfirmModal();
+                });
+                els.confirmModal.addEventListener('click', (e) => {
+                    if (e.target === els.confirmModal) closeConfirmModal();
+                });
+
+                // Close buttons for edit modals
+                document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const modalId = btn.getAttribute('data-close-modal');
+                        const modalEl = document.getElementById(modalId);
+                        if (modalEl) closeModal(modalEl);
+                    });
+                });
+
+                // Close edit modals on backdrop click
+                [els.editMemberModal, els.editMonthModal, els.editDutyModal].forEach(modalEl => {
+                    modalEl.addEventListener('click', (e) => {
+                        if (e.target === modalEl) closeModal(modalEl);
+                    });
+                });
+
+                // Edit Member Modal Submit
+                els.editMemberModalForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = els.modalEditMemberId.value;
+                    const name = els.modalMemberName.value.trim();
+                    const role = els.modalMemberRole.value.trim();
+                    if (!name) return;
+                    const idx = members.findIndex(m => m.id === id);
+                    if (idx !== -1) {
+                        members[idx] = { ...members[idx], name, role };
+                        entries.forEach(en => { if (en.memberId === id) en.memberName = name; });
+                        saveMembers();
+                        saveEntries();
+                        renderMembers();
+                        closeModal(els.editMemberModal);
+                        showToast('Member updated.');
+                    }
+                });
+
+                // Edit Month Modal Submit
+                els.editMonthModalForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = els.modalEditMonthId.value;
+                    const monthKey = els.modalMonthKey.value;
+                    const label = els.modalMonthLabel.value.trim() || formatMonthKey(monthKey);
+                    if (!monthKey) return;
+                    const idx = months.findIndex(mo => mo.id === id);
+                    if (idx !== -1) {
+                        months[idx] = { ...months[idx], monthKey, label };
+                        saveMonths();
+                        renderMonths();
+                        closeModal(els.editMonthModal);
+                        showToast('Month updated.');
+                    }
+                });
+
+                // Edit Duty Entry Modal Submit
+                els.editDutyModalForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = els.modalEditEntryId.value;
+                    const startTime = els.modalStartTime.value;
+                    const endTime = els.modalEndTime.value;
+                    if (!startTime || !endTime) return;
+                    const idx = entries.findIndex(en => en.id === id);
+                    if (idx !== -1) {
+                        entries[idx] = {
+                            ...entries[idx],
+                            memberName: els.modalMemberName.value.trim() || 'Unnamed Member',
+                            date: els.modalDutyDate.value || getTodayISO(),
+                            startTime,
+                            endTime,
+                            breakMinutes: 0,
+                            notes: els.modalNotes.value.trim()
+                        };
+                        saveEntries();
+                        renderAll();
+                        closeModal(els.editDutyModal);
+                        showToast('Duty entry updated.');
+                    }
+                });
+            }
+
+            // --- Init ---
+            els.dutyDate.value = getTodayISO();
+            initializeApp();
+        })();
+    </script>
+</body>
+</html>
