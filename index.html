@@ -362,37 +362,44 @@
                     <form id="dutyForm" class="space-y-4">
                         <input type="hidden" id="editEntryId" value="">
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Start Date (Required) -->
+                            <div>
+                                <label for="dutyDate" class="block text-xs font-semibold text-slate-700 mb-1">Start Date <span class="text-rose-500">*</span></label>
+                                <input id="dutyDate" type="date" required
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
                             <!-- Start Time (Required) -->
                             <div>
-                                <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty Start Time <span class="text-rose-500">*</span></label>
+                                <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1">Start Time <span class="text-rose-500">*</span></label>
                                 <input id="startTime" type="time" value="06:30" required
                                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                             </div>
 
+                            <!-- End Date (Required) -->
+                            <div>
+                                <label for="endDutyDate" class="block text-xs font-semibold text-slate-700 mb-1">End Date <span class="text-rose-500">*</span></label>
+                                <input id="endDutyDate" type="date" required
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                            </div>
+
                             <!-- End Time (Required) -->
                             <div>
-                                <label for="endTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty End Time <span class="text-rose-500">*</span></label>
+                                <label for="endTime" class="block text-xs font-semibold text-slate-700 mb-1">End Time <span class="text-rose-500">*</span></label>
                                 <input id="endTime" type="time" value="21:00" required
                                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                             </div>
 
-                            <!-- Date (Optional) -->
-                            <div>
-                                <label for="dutyDate" class="block text-xs font-medium text-slate-600 mb-1">Date <span class="text-slate-400 font-normal">(Optional)</span></label>
-                                <input id="dutyDate" type="date"
-                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
-                            </div>
-
                             <!-- Member Name (Optional) -->
-                            <div class="sm:col-span-2 lg:col-span-1">
+                            <div class="sm:col-span-2 lg:col-span-2">
                                 <label for="memberName" class="block text-xs font-medium text-slate-600 mb-1">Member Name <span class="text-slate-400 font-normal">(Optional)</span></label>
                                 <input id="memberName" type="text" placeholder="e.g., Alex Rivera"
                                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                             </div>
 
                             <!-- Notes / Role (Optional) -->
-                            <div class="sm:col-span-2">
+                            <div class="sm:col-span-2 lg:col-span-2">
                                 <label for="notes" class="block text-xs font-medium text-slate-600 mb-1">Notes / Role <span class="text-slate-400 font-normal">(Optional)</span></label>
                                 <input id="notes" type="text" placeholder="e.g., Night Shift, Security"
                                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
@@ -452,8 +459,9 @@
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                             <th class="px-4 sm:px-5 py-3.5">Member</th>
-                            <th class="px-4 py-3.5">Date</th>
+                            <th class="px-4 py-3.5">Start Date</th>
                             <th class="px-4 py-3.5">Start Time</th>
+                            <th class="px-4 py-3.5">End Date</th>
                             <th class="px-4 py-3.5">End Time</th>
                             <th class="px-4 py-3.5">Total Duration</th>
                             <th class="px-4 py-3.5">Regular Hours</th>
@@ -590,9 +598,14 @@
                         <input id="modalEndTime" type="time" required
                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
                     </div>
-                    <div class="sm:col-span-2">
-                        <label for="modalDutyDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
-                        <input id="modalDutyDate" type="date"
+                    <div>
+                        <label for="modalDutyDate" class="block text-xs font-medium text-slate-600 mb-1">Start Date <span class="text-rose-500">*</span></label>
+                        <input id="modalDutyDate" type="date" required
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <div>
+                        <label for="modalEndDate" class="block text-xs font-medium text-slate-600 mb-1">End Date <span class="text-rose-500">*</span></label>
+                        <input id="modalEndDate" type="date" required
                             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
                     </div>
                     <div class="sm:col-span-2">
@@ -697,6 +710,7 @@
                 submitBtnText: document.getElementById('submitBtnText'),
                 memberName: document.getElementById('memberName'),
                 dutyDate: document.getElementById('dutyDate'),
+                endDutyDate: document.getElementById('endDutyDate'),
                 startTime: document.getElementById('startTime'),
                 endTime: document.getElementById('endTime'),
                 notes: document.getElementById('notes'),
@@ -740,6 +754,7 @@
                 modalStartTime: document.getElementById('modalStartTime'),
                 modalEndTime: document.getElementById('modalEndTime'),
                 modalDutyDate: document.getElementById('modalDutyDate'),
+                modalEndDate: document.getElementById('modalEndDate'),
                 modalMemberName: document.getElementById('modalMemberName'),
                 modalNotes: document.getElementById('modalNotes'),
                 toastContainer: document.getElementById('toastContainer')
@@ -758,6 +773,40 @@
                 return getTodayISO().slice(0, 7);
             }
 
+            function getDateDayNumber(dateStr) {
+                if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+                const [year, month, day] = dateStr.split('-').map(Number);
+                const timestamp = Date.UTC(year, month - 1, day);
+                const date = new Date(timestamp);
+                if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+                    return null;
+                }
+                return Math.floor(timestamp / 86400000);
+            }
+
+            function addDaysToISO(dateStr, days) {
+                const dayNumber = getDateDayNumber(dateStr);
+                if (dayNumber === null) return '';
+                const date = new Date((dayNumber + days) * 86400000);
+                return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+            }
+
+            function getEntryEndDate(entry) {
+                const startDate = entry.date || getTodayISO();
+                const endDate = entry.endDate || startDate;
+                if (endDate === startDate && entry.endTime <= entry.startTime) {
+                    return addDaysToISO(startDate, 1);
+                }
+                return endDate;
+            }
+
+            function syncEndDateMinimum(startInput, endInput) {
+                endInput.min = startInput.value;
+                if (startInput.value && (!endInput.value || endInput.value < startInput.value)) {
+                    endInput.value = startInput.value;
+                }
+            }
+
             function formatMonthKey(monthKey) {
                 if (!monthKey || !monthKey.includes('-')) return monthKey || 'Month';
                 const [y, m] = monthKey.split('-').map(Number);
@@ -773,7 +822,7 @@
              * Calculates total, regular, and overtime hours based on the configured
              * normal duty schedule window (supports overnight shifts & unpaid breaks).
              */
-            function calculateShift(startTimeStr, endTimeStr, breakMins, normalStartStr, normalEndStr) {
+            function calculateShift(startTimeStr, endTimeStr, breakMins, normalStartStr, normalEndStr, startDateStr, endDateStr) {
                 if (!startTimeStr || !endTimeStr) return null;
 
                 const toMins = (timeStr) => {
@@ -781,14 +830,17 @@
                     return h * 60 + m;
                 };
 
-                let shiftStart = toMins(startTimeStr);
-                let shiftEnd = toMins(endTimeStr);
-                let isOvernight = false;
+                const startDate = getDateDayNumber(startDateStr || getTodayISO());
+                const endDate = getDateDayNumber(endDateStr || startDateStr || getTodayISO());
+                if (startDate === null || endDate === null || endDate < startDate) return null;
 
-                if (shiftEnd <= shiftStart) {
-                    shiftEnd += 24 * 60;
-                    isOvernight = true;
+                let shiftStart = toMins(startTimeStr);
+                let dayOffset = endDate - startDate;
+                if (dayOffset === 0 && toMins(endTimeStr) <= shiftStart) {
+                    dayOffset = 1;
                 }
+                const shiftEnd = dayOffset * 1440 + toMins(endTimeStr);
+                const isOvernight = dayOffset > 0;
 
                 let normStart = toMins(normalStartStr || '06:30');
                 let normEnd = toMins(normalEndStr || '21:00');
@@ -796,10 +848,8 @@
                     normEnd += 24 * 60;
                 }
 
-                // Compute overlap between [shiftStart, shiftEnd] and normal window shifted by -24h, 0, +24h
                 let regularMins = 0;
-                const offsets = [-1440, 0, 1440];
-                for (const offset of offsets) {
+                for (let offset = -1440; offset <= shiftEnd; offset += 1440) {
                     const wStart = normStart + offset;
                     const wEnd = normEnd + offset;
                     const overlapStart = Math.max(shiftStart, wStart);
@@ -1050,8 +1100,19 @@
                     return;
                 }
 
-                const calc = calculateShift(startTime, endTime, 0, settings.normalStartTime, settings.normalEndTime);
-                if (!calc) return;
+                const calc = calculateShift(
+                    startTime,
+                    endTime,
+                    0,
+                    settings.normalStartTime,
+                    settings.normalEndTime,
+                    els.dutyDate.value,
+                    els.endDutyDate.value
+                );
+                if (!calc) {
+                    els.livePreview.textContent = 'End date must be the same as or after the start date.';
+                    return;
+                }
 
                 const overnightBadge = calc.isOvernight
                     ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]">Overnight (+1d)</span>`
@@ -1121,7 +1182,15 @@
                 let otMins = 0;
                 let netMins = 0;
                 list.forEach(entry => {
-                    const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                    const calc = calculateShift(
+                        entry.startTime,
+                        entry.endTime,
+                        entry.breakMinutes,
+                        settings.normalStartTime,
+                        settings.normalEndTime,
+                        entry.date,
+                        getEntryEndDate(entry)
+                    );
                     if (calc) {
                         regMins += calc.regularMins;
                         otMins += calc.otMins;
@@ -1282,7 +1351,7 @@
                     const matchesText = !query
                         || (entry.memberName && entry.memberName.toLowerCase().includes(query))
                         || (entry.notes && entry.notes.toLowerCase().includes(query));
-                    const matchesDate = !dateFilter || entry.date === dateFilter;
+                    const matchesDate = !dateFilter || entry.date === dateFilter || getEntryEndDate(entry) === dateFilter;
                     return matchesScope && matchesText && matchesDate;
                 }));
             }
@@ -1338,7 +1407,15 @@
 
                     filtered.forEach(entry => {
                         uniqueMembers.add(entry.memberName.trim().toLowerCase());
-                        const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                        const calc = calculateShift(
+                            entry.startTime,
+                            entry.endTime,
+                            entry.breakMinutes,
+                            settings.normalStartTime,
+                            settings.normalEndTime,
+                            entry.date,
+                            getEntryEndDate(entry)
+                        );
 
                         if (calc) {
                             totalRegMins += calc.regularMins;
@@ -1367,6 +1444,7 @@
                             </td>
                             <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap">${escapeHtml(entry.date)}</td>
                             <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap font-mono text-xs">${escapeHtml(entry.startTime)}</td>
+                            <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap">${escapeHtml(getEntryEndDate(entry))}</td>
                             <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap font-mono text-xs">${escapeHtml(entry.endTime)}${overnightTag}</td>
                             <td class="px-4 py-3.5 whitespace-nowrap">
                                 <div class="font-semibold text-slate-900 text-xs">${calc ? formatDecimal(calc.totalHours) : '0.00'} hrs</div>
@@ -1419,6 +1497,8 @@
                 els.editEntryId.value = '';
                 els.memberName.value = activeMember ? activeMember.name : '';
                 els.dutyDate.value = getTodayISO();
+                els.endDutyDate.value = getTodayISO();
+                els.endDutyDate.min = els.dutyDate.value;
                 els.startTime.value = settings.normalStartTime || '06:30';
                 els.endTime.value = settings.normalEndTime || '21:00';
                 els.formTitle.textContent = 'Add Duty Entry';
@@ -1435,6 +1515,8 @@
                 els.modalEditEntryId.value = entry.id;
                 els.modalMemberName.value = entry.memberName || '';
                 els.modalDutyDate.value = entry.date || '';
+                els.modalEndDate.value = getEntryEndDate(entry);
+                els.modalEndDate.min = els.modalDutyDate.value;
                 els.modalStartTime.value = entry.startTime || '';
                 els.modalEndTime.value = entry.endTime || '';
                 els.modalNotes.value = entry.notes || '';
@@ -1450,10 +1532,10 @@
 
                 const headers = [
                     'Member Name',
-                    'Date',
+                    'Start Date',
                     'Start Time',
+                    'End Date',
                     'End Time',
-                    'Total Hours (Decimal)',
                     'Total Duration (H:M)',
                     'Regular Hours (Decimal)',
                     'OT Hours (Decimal)',
@@ -1465,7 +1547,16 @@
                 let totalNetMins = 0;
                 let totalOtMins = 0;
                 const rows = exportEntries.map(entry => {
-                    const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                    const endDate = getEntryEndDate(entry);
+                    const calc = calculateShift(
+                        entry.startTime,
+                        entry.endTime,
+                        entry.breakMinutes,
+                        settings.normalStartTime,
+                        settings.normalEndTime,
+                        entry.date,
+                        endDate
+                    );
                     if (calc) {
                         totalRegularMins += calc.regularMins;
                         totalNetMins += calc.netDurationMins;
@@ -1475,8 +1566,8 @@
                         `"${(entry.memberName || '').replace(/"/g, '""')}"`,
                         entry.date,
                         entry.startTime,
+                        endDate,
                         entry.endTime,
-                        calc ? formatDecimal(calc.totalHours) : '0.00',
                         calc ? formatHrsMins(calc.netDurationMins) : '0h 0m',
                         calc ? formatDecimal(calc.regularHours) : '0.00',
                         calc ? formatDecimal(calc.otHours) : '0.00',
@@ -1489,7 +1580,7 @@
                     '',
                     '',
                     '',
-                    formatDecimal(totalNetMins / 60),
+                    '',
                     `"${formatHrsMins(totalNetMins)}"`,
                     formatDecimal(totalRegularMins / 60),
                     formatDecimal(totalOtMins / 60),
@@ -1680,6 +1771,15 @@
                 [els.startTime, els.endTime].forEach(input => {
                     input.addEventListener('input', updateLivePreview);
                 });
+                [els.dutyDate, els.endDutyDate].forEach(input => {
+                    input.addEventListener('input', () => {
+                        if (input === els.dutyDate) syncEndDateMinimum(els.dutyDate, els.endDutyDate);
+                        updateLivePreview();
+                    });
+                });
+                els.modalDutyDate.addEventListener('input', () => {
+                    syncEndDateMinimum(els.modalDutyDate, els.modalEndDate);
+                });
 
                 // Form Submit (Add or Update)
                 els.dutyForm.addEventListener('submit', (e) => {
@@ -1695,6 +1795,15 @@
 
                     const memberName = els.memberName.value.trim() || 'Unnamed Member';
                     const date = els.dutyDate.value || getTodayISO();
+                    const selectedEndDate = els.endDutyDate.value || date;
+                    if (getDateDayNumber(date) === null || getDateDayNumber(selectedEndDate) === null ||
+                        selectedEndDate < date) {
+                        showToast('End date must be the same as or after the start date.', 'error');
+                        return;
+                    }
+                    const endDate = selectedEndDate === date && endTime <= startTime
+                        ? addDaysToISO(date, 1)
+                        : selectedEndDate;
                     const breakMinutes = 0;
                     const notes = els.notes.value.trim();
 
@@ -1709,6 +1818,7 @@
                                 monthId: selectedMonthId,
                                 memberName,
                                 date,
+                                endDate,
                                 startTime,
                                 endTime,
                                 breakMinutes,
@@ -1723,6 +1833,7 @@
                             monthId: selectedMonthId,
                             memberName,
                             date,
+                            endDate,
                             startTime,
                             endTime,
                             breakMinutes,
@@ -1861,13 +1972,24 @@
                     const id = els.modalEditEntryId.value;
                     const startTime = els.modalStartTime.value;
                     const endTime = els.modalEndTime.value;
-                    if (!startTime || !endTime) return;
+                    const date = els.modalDutyDate.value;
+                    const selectedEndDate = els.modalEndDate.value;
+                    if (!startTime || !endTime || !date || !selectedEndDate) return;
+                    if (getDateDayNumber(date) === null || getDateDayNumber(selectedEndDate) === null ||
+                        selectedEndDate < date) {
+                        showToast('End date must be the same as or after the start date.', 'error');
+                        return;
+                    }
+                    const endDate = selectedEndDate === date && endTime <= startTime
+                        ? addDaysToISO(date, 1)
+                        : selectedEndDate;
                     const idx = entries.findIndex(en => en.id === id);
                     if (idx !== -1) {
                         entries[idx] = {
                             ...entries[idx],
                             memberName: els.modalMemberName.value.trim() || 'Unnamed Member',
-                            date: els.modalDutyDate.value || getTodayISO(),
+                            date,
+                            endDate,
                             startTime,
                             endTime,
                             breakMinutes: 0,
@@ -1883,6 +2005,8 @@
 
             // --- Init ---
             els.dutyDate.value = getTodayISO();
+            els.endDutyDate.value = getTodayISO();
+            els.endDutyDate.min = els.dutyDate.value;
             loadData();
             bindEvents();
             updateLivePreview();
