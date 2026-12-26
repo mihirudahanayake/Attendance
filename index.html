@@ -261,8 +261,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Regular Duty Hours</p>
-                    <p id="statRegularHours" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0.00 <span class="text-sm font-medium text-slate-500">hrs</span></p>
-                    <p id="statRegularFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                    <p id="statRegularHours" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0h 0m</p>
                 </div>
                 <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -275,8 +274,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Overtime (OT) Hours</p>
-                    <p id="statOtHours" class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600">0.00 <span class="text-sm font-medium text-amber-500">hrs</span></p>
-                    <p id="statOtFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                    <p id="statOtHours" class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600">0h 0m</p>
                 </div>
                 <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -289,8 +287,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Grand Total Hours</p>
-                    <p id="statGrandTotal" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0.00 <span class="text-sm font-medium text-slate-500">hrs</span></p>
-                    <p id="statGrandFormatted" class="mt-1 text-xs text-slate-500">0h 0m</p>
+                    <p id="statGrandTotal" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">0h 0m</p>
                 </div>
                 <div class="p-2.5 rounded-xl bg-brand-50 text-brand-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -334,7 +331,7 @@
                                 </div>
                             </div>
                             <p id="normalWindowDisplay" class="mt-2 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 rounded-lg px-2.5 py-1.5">
-                                Normal window: 14.50 hrs (14h 30m)
+                                Normal window: 14h 30m
                             </p>
                             <p class="mt-1.5 text-[11px] text-slate-500">Time worked inside this window is Regular Duty. Time before or after is Overtime (OT). Overnight shifts are supported.</p>
                         </div>
@@ -727,11 +724,8 @@
                 statTotalShifts: document.getElementById('statTotalShifts'),
                 statUniqueMembers: document.getElementById('statUniqueMembers'),
                 statRegularHours: document.getElementById('statRegularHours'),
-                statRegularFormatted: document.getElementById('statRegularFormatted'),
                 statOtHours: document.getElementById('statOtHours'),
-                statOtFormatted: document.getElementById('statOtFormatted'),
                 statGrandTotal: document.getElementById('statGrandTotal'),
-                statGrandFormatted: document.getElementById('statGrandFormatted'),
                 // Modal
                 confirmModal: document.getElementById('confirmModal'),
                 confirmModalTitle: document.getElementById('confirmModalTitle'),
@@ -897,11 +891,7 @@
                     overnightTag = ' (Overnight)';
                 }
                 const durMins = eMins - sMins;
-                els.normalWindowDisplay.textContent = `Normal window: ${formatDecimal(durMins / 60)} hrs (${formatHrsMins(durMins)})${overnightTag}`;
-            }
-
-            function formatDecimal(hours) {
-                return Number(hours || 0).toFixed(2);
+                els.normalWindowDisplay.textContent = `Normal window: ${formatHrsMins(durMins)}${overnightTag}`;
             }
 
             function formatHrsMins(totalMins) {
@@ -1119,9 +1109,9 @@
                     : '';
 
                 els.livePreview.innerHTML = `
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">Total: <strong>${formatDecimal(calc.totalHours)} hrs</strong> (${formatHrsMins(calc.netDurationMins)})</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Regular: <strong>${formatDecimal(calc.regularHours)} hrs</strong></span>
-                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-medium">OT: <strong>${formatDecimal(calc.otHours)} hrs</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">Total: <strong>${formatHrsMins(calc.netDurationMins)}</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Regular: <strong>${formatHrsMins(calc.regularMins)}</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-medium">OT: <strong>${formatHrsMins(calc.otMins)}</strong></span>
                     ${overnightBadge}
                 `;
             }
@@ -1248,11 +1238,11 @@
                             </div>
                             <div class="bg-emerald-50 rounded-xl p-2">
                                 <p class="text-[10px] font-semibold uppercase text-emerald-600">Regular</p>
-                                <p class="text-sm font-bold text-emerald-700">${formatDecimal(totals.regMins / 60)}h</p>
+                                <p class="text-sm font-bold text-emerald-700">${formatHrsMins(totals.regMins)}</p>
                             </div>
                             <div class="bg-amber-50 rounded-xl p-2">
                                 <p class="text-[10px] font-semibold uppercase text-amber-600">OT</p>
-                                <p class="text-sm font-bold text-amber-700">${formatDecimal(totals.otMins / 60)}h</p>
+                                <p class="text-sm font-bold text-amber-700">${formatHrsMins(totals.otMins)}</p>
                             </div>
                         </div>
                     `;
@@ -1307,15 +1297,15 @@
                         <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
                             <div class="bg-slate-50 rounded-xl p-2">
                                 <p class="text-[10px] font-semibold uppercase text-slate-400">Total</p>
-                                <p class="text-sm font-bold text-slate-800">${formatDecimal(totals.netMins / 60)}h</p>
+                                <p class="text-sm font-bold text-slate-800">${formatHrsMins(totals.netMins)}</p>
                             </div>
                             <div class="bg-emerald-50 rounded-xl p-2">
                                 <p class="text-[10px] font-semibold uppercase text-emerald-600">Regular</p>
-                                <p class="text-sm font-bold text-emerald-700">${formatDecimal(totals.regMins / 60)}h</p>
+                                <p class="text-sm font-bold text-emerald-700">${formatHrsMins(totals.regMins)}</p>
                             </div>
                             <div class="bg-amber-50 rounded-xl p-2">
                                 <p class="text-[10px] font-semibold uppercase text-amber-600">OT</p>
-                                <p class="text-sm font-bold text-amber-700">${formatDecimal(totals.otMins / 60)}h</p>
+                                <p class="text-sm font-bold text-amber-700">${formatHrsMins(totals.otMins)}</p>
                             </div>
                         </div>
                     `;
@@ -1428,10 +1418,9 @@
 
                         const otCellHtml = (calc && calc.otHours > 0)
                             ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs">
-                                    ${formatDecimal(calc.otHours)} hrs
-                                    <span class="ml-1 font-normal text-amber-600">(${formatHrsMins(calc.otMins)})</span>
+                                    ${formatHrsMins(calc.otMins)}
                                </span>`
-                            : `<span class="text-slate-400 text-xs font-medium">0.00 hrs</span>`;
+                            : `<span class="text-slate-400 text-xs font-medium">0h 0m</span>`;
 
                         const overnightTag = (calc && calc.isOvernight)
                             ? `<span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-100" title="Overnight shift ending next day">+1d</span>`
@@ -1447,12 +1436,10 @@
                             <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap">${escapeHtml(getEntryEndDate(entry))}</td>
                             <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap font-mono text-xs">${escapeHtml(entry.endTime)}${overnightTag}</td>
                             <td class="px-4 py-3.5 whitespace-nowrap">
-                                <div class="font-semibold text-slate-900 text-xs">${calc ? formatDecimal(calc.totalHours) : '0.00'} hrs</div>
-                                <div class="text-[11px] text-slate-500">${calc ? formatHrsMins(calc.netDurationMins) : '0h 0m'}</div>
+                                <div class="font-semibold text-slate-900 text-xs">${calc ? formatHrsMins(calc.netDurationMins) : '0h 0m'}</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap">
-                                <div class="font-semibold text-emerald-700 text-xs">${calc ? formatDecimal(calc.regularHours) : '0.00'} hrs</div>
-                                <div class="text-[11px] text-slate-500">${calc ? formatHrsMins(calc.regularMins) : '0h 0m'}</div>
+                                <div class="font-semibold text-emerald-700 text-xs">${calc ? formatHrsMins(calc.regularMins) : '0h 0m'}</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap">${otCellHtml}</td>
                             <td class="px-4 sm:px-5 py-3.5 text-right whitespace-nowrap">
@@ -1480,14 +1467,11 @@
                 els.statTotalShifts.textContent = filtered.length;
                 els.statUniqueMembers.textContent = `${uniqueMembers.size} unique member${uniqueMembers.size === 1 ? '' : 's'}`;
 
-                els.statRegularHours.innerHTML = `${formatDecimal(totalRegMins / 60)} <span class="text-sm font-medium text-slate-500">hrs</span>`;
-                els.statRegularFormatted.textContent = formatHrsMins(totalRegMins);
+                els.statRegularHours.textContent = formatHrsMins(totalRegMins);
 
-                els.statOtHours.innerHTML = `${formatDecimal(totalOtMins / 60)} <span class="text-sm font-medium text-amber-500">hrs</span>`;
-                els.statOtFormatted.textContent = formatHrsMins(totalOtMins);
+                els.statOtHours.textContent = formatHrsMins(totalOtMins);
 
-                els.statGrandTotal.innerHTML = `${formatDecimal(totalNetMins / 60)} <span class="text-sm font-medium text-slate-500">hrs</span>`;
-                els.statGrandFormatted.textContent = formatHrsMins(totalNetMins);
+                els.statGrandTotal.textContent = formatHrsMins(totalNetMins);
             }
 
             // --- Form Actions ---
@@ -1537,8 +1521,8 @@
                     'End Date',
                     'End Time',
                     'Total Duration (H:M)',
-                    'Regular Hours (Decimal)',
-                    'OT Hours (Decimal)',
+                    'Regular Hours (H:M)',
+                    'OT Hours (H:M)',
                     'Attendance Count',
                     'Notes / Role'
                 ];
@@ -1569,8 +1553,8 @@
                         endDate,
                         entry.endTime,
                         calc ? formatHrsMins(calc.netDurationMins) : '0h 0m',
-                        calc ? formatDecimal(calc.regularHours) : '0.00',
-                        calc ? formatDecimal(calc.otHours) : '0.00',
+                        calc ? formatHrsMins(calc.regularMins) : '0h 0m',
+                        calc ? formatHrsMins(calc.otMins) : '0h 0m',
                         '1',
                         `"${(entry.notes || '').replace(/"/g, '""')}"`
                     ].join(',');
@@ -1582,8 +1566,8 @@
                     '',
                     '',
                     `"${formatHrsMins(totalNetMins)}"`,
-                    formatDecimal(totalRegularMins / 60),
-                    formatDecimal(totalOtMins / 60),
+                    `"${formatHrsMins(totalRegularMins)}"`,
+                    `"${formatHrsMins(totalOtMins)}"`,
                     String(exportEntries.length),
                     ''
                 ].join(','));
