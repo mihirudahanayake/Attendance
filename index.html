@@ -483,7 +483,7 @@
 
     <!-- Footer -->
     <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
-        Duty & Overtime Hours Calculator &bull; Data is saved to a local SQLite database.
+        Duty & Overtime Hours Calculator &bull; Data is saved in this browser.
     </footer>
 
     <!-- Custom Confirmation Modal (replaces alert/confirm) -->
@@ -633,7 +633,6 @@
             const STORAGE_KEY_SETTINGS = 'duty_calc_settings_v1';
             const STORAGE_KEY_MEMBERS = 'duty_calc_members_v1';
             const STORAGE_KEY_MONTHS = 'duty_calc_months_v1';
-            const STORAGE_KEY_PENDING_SYNC = 'duty_calc_pending_sync_v1';
 
             // --- Application State ---
             let members = [];
@@ -914,82 +913,13 @@
                 modalEl.classList.remove('flex');
             }
 
-            // --- Data Persistence ---
-            let databaseInitialized = false;
-            let databaseFailureReported = false;
-            let databaseSaveQueue = Promise.resolve();
-
-            function getStateSnapshot() {
-                return {
-                    members,
-                    months,
-                    entries,
-                    settings
-                };
-            }
-
-            function saveLocalState() {
-                localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(members));
-                localStorage.setItem(STORAGE_KEY_MONTHS, JSON.stringify(months));
-                localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
-                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            }
-
-            function persistDatabaseState() {
-                const snapshot = JSON.stringify(getStateSnapshot());
-                databaseSaveQueue = databaseSaveQueue.then(async () => {
-                    const response = await fetch('/api/state', {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: snapshot
-                    });
-                    if (!response.ok) {
-                        throw new Error(`Database save failed (${response.status}).`);
-                    }
-                    try {
-                        localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
-                    } catch (storageErr) {
-                        console.error('Error clearing the synced-state marker:', storageErr);
-                    }
-                    if (databaseFailureReported) {
-                        databaseFailureReported = false;
-                        showToast('Database connection restored; changes synced.', 'info');
-                    }
-                }).catch(err => {
-                    console.error('Error saving data to the SQLite database:', err);
-                    try {
-                        localStorage.setItem(STORAGE_KEY_PENDING_SYNC, snapshot);
-                    } catch (storageErr) {
-                        console.error('Error saving unsynced data in the browser:', storageErr);
-                    }
-                    if (!databaseFailureReported) {
-                        databaseFailureReported = true;
-                        showToast('Database save failed. Changes remain in this browser; check that the local server is running.', 'error');
-                    }
-                });
-            }
-
+            // --- Data Persistence (localStorage) ---
             function updateSettingsFields() {
                 els.normalStartTime.value = settings.normalStartTime;
                 els.normalEndTime.value = settings.normalEndTime;
                 els.startTime.value = settings.normalStartTime;
                 els.endTime.value = settings.normalEndTime;
                 updateNormalWindowDisplay();
-            }
-
-            function applyDatabaseState(state) {
-                if (!Array.isArray(state.members) || !Array.isArray(state.months) ||
-                    !Array.isArray(state.entries) || !state.settings || typeof state.settings !== 'object') {
-                    throw new Error('The saved database state has an invalid format.');
-                }
-                members = state.members;
-                months = state.months;
-                entries = state.entries;
-                settings = {
-                    normalStartTime: state.settings.normalStartTime || '06:30',
-                    normalEndTime: state.settings.normalEndTime || '21:00',
-                    defaultBreak: Number(state.settings.defaultBreak) || 0
-                };
             }
 
             function loadData() {
@@ -1084,7 +1014,6 @@
                 } catch (err) {
                     console.error('Error saving members:', err);
                 }
-                if (databaseInitialized) persistDatabaseState();
             }
 
             function saveMonths() {
@@ -1093,7 +1022,6 @@
                 } catch (err) {
                     console.error('Error saving months:', err);
                 }
-                if (databaseInitialized) persistDatabaseState();
             }
 
             function saveEntries() {
@@ -1102,7 +1030,6 @@
                 } catch (err) {
                     console.error('Error saving entries:', err);
                 }
-                if (databaseInitialized) persistDatabaseState();
             }
 
             function saveSettings() {
@@ -1111,44 +1038,6 @@
                 } catch (err) {
                     console.error('Error saving settings:', err);
                 }
-                if (databaseInitialized) persistDatabaseState();
-            }
-
-            async function initializeApp() {
-                loadData();
-                try {
-                    const response = await fetch('/api/state');
-                    if (!response.ok) {
-                        throw new Error(`Database load failed (${response.status}).`);
-                    }
-                    const result = await response.json();
-                    const pendingState = localStorage.getItem(STORAGE_KEY_PENDING_SYNC);
-                    if (pendingState) {
-                        applyDatabaseState(JSON.parse(pendingState));
-                    } else if (result.state) {
-                        applyDatabaseState(result.state);
-                    }
-                    databaseInitialized = true;
-                    try {
-                        saveLocalState();
-                    } catch (err) {
-                        console.error('Error updating the browser data backup:', err);
-                        showToast('Database data loaded, but the browser backup could not be updated.', 'error');
-                    }
-                    updateSettingsFields();
-                    if (!result.state || pendingState) {
-                        persistDatabaseState();
-                    }
-                } catch (err) {
-                    console.error('Error loading data from the SQLite database:', err);
-                    databaseInitialized = true;
-                    databaseFailureReported = true;
-                    showToast('Database unavailable. Using browser data; start the local server to sync.', 'error');
-                }
-
-                bindEvents();
-                updateLivePreview();
-                navigateTo('members');
             }
 
             function updateLivePreview() {
@@ -1829,7 +1718,7 @@
                     }
                     openConfirmModal(
                         'Clear All Entries',
-                        'This will permanently remove all logged shifts from the local database. Are you sure?',
+                        'This will permanently remove all logged shifts saved in this browser. Are you sure?',
                         () => {
                             entries = [];
                             saveEntries();
@@ -1930,7 +1819,10 @@
 
             // --- Init ---
             els.dutyDate.value = getTodayISO();
-            initializeApp();
+            loadData();
+            bindEvents();
+            updateLivePreview();
+            navigateTo('members');
         })();
     </script>
 </body>
