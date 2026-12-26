@@ -1429,8 +1429,14 @@
                     'Notes / Role'
                 ];
 
+                let totalNetMins = 0;
+                let totalOtMins = 0;
                 const rows = entries.map(entry => {
                     const calc = calculateShift(entry.startTime, entry.endTime, entry.breakMinutes, settings.normalStartTime, settings.normalEndTime);
+                    if (calc) {
+                        totalNetMins += calc.netDurationMins;
+                        totalOtMins += calc.otMins;
+                    }
                     return [
                         `"${(entry.memberName || '').replace(/"/g, '""')}"`,
                         entry.date,
@@ -1443,6 +1449,17 @@
                         `"${(entry.notes || '').replace(/"/g, '""')}"`
                     ].join(',');
                 });
+                rows.push([
+                    '"TOTAL"',
+                    '',
+                    '',
+                    '',
+                    formatDecimal(totalNetMins / 60),
+                    `"${formatHrsMins(totalNetMins)}"`,
+                    '',
+                    formatDecimal(totalOtMins / 60),
+                    ''
+                ].join(','));
 
                 const csvContent = [headers.join(','), ...rows].join('\n');
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
