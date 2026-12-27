@@ -312,41 +312,15 @@
                             </label>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label id="normalStartTimeLabel" for="normalStartHour" class="block text-[11px] font-medium text-slate-500 mb-1">Day Start</label>
-                                    <div id="normalStartTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3 py-2 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                                        <input id="normalStartHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="06" placeholder="HH" aria-label="Day start hour" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                        <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                                        <input id="normalStartMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="30" placeholder="MM" aria-label="Day start minute" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                        <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <circle cx="12" cy="12" r="9" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                                        </svg>
-                                    </div>
-                                    <input id="normalStartNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Day start time" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                    <label for="normalStartNativeTime" class="block text-[11px] font-medium text-slate-500 mb-1">Day Start</label>
+                                    <input id="normalStartNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Day start time" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                                     <input id="normalStartTime" type="hidden" value="06:30">
                                 </div>
                                 <div>
-                                    <label id="normalEndTimeLabel" for="normalEndHour" class="block text-[11px] font-medium text-slate-500 mb-1">Day End</label>
-                                    <div id="normalEndTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3 py-2 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                                        <input id="normalEndHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="21" placeholder="HH" aria-label="Day end hour" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                        <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                                        <input id="normalEndMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="00" placeholder="MM" aria-label="Day end minute" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                        <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <circle cx="12" cy="12" r="9" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                                        </svg>
-                                    </div>
-                                    <input id="normalEndNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Day end time" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                    <label for="normalEndNativeTime" class="block text-[11px] font-medium text-slate-500 mb-1">Day End</label>
+                                    <input id="normalEndNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Day end time" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                                     <input id="normalEndTime" type="hidden" value="21:00">
                                 </div>
-                            </div>
-                            <div class="mt-4 max-w-xs">
-                                <label for="timeFormatSelect" class="block text-xs font-medium text-slate-600 mb-1.5">Time Format</label>
-                                <select id="timeFormatSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
-                                    <option value="24">24-hour</option>
-                                    <option value="12">12-hour (AM/PM)</option>
-                                </select>
-                                <p class="mt-1 text-[11px] text-slate-500">Applies to time inputs and displayed times.</p>
                             </div>
                             <p id="normalWindowDisplay" class="mt-2 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 rounded-lg px-2.5 py-1.5">
                                 Day window: 14h 30m
@@ -387,19 +361,8 @@
 
                             <!-- Start Time (Required) -->
                             <div>
-                                <label id="startTimeLabel" for="startHour" class="block text-xs font-semibold text-slate-700 mb-1">Start Time <span class="text-rose-500">*</span></label>
-                                <div id="startTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                                    <input id="startHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="06" placeholder="HH" aria-label="Start hour" required
-                                        class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                    <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                                    <input id="startMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="30" placeholder="MM" aria-label="Start minute, 00 to 59" required
-                                        class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                    <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="9" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                                    </svg>
-                                </div>
-                                <input id="startNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Start time" class="hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                <label for="startNativeTime" class="block text-xs font-semibold text-slate-700 mb-1">Start Time <span class="text-rose-500">*</span></label>
+                                <input id="startNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Start time" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                                 <input id="startTime" type="hidden" value="06:30">
                             </div>
 
@@ -412,19 +375,8 @@
 
                             <!-- End Time (Required) -->
                             <div>
-                                <label id="endTimeLabel" for="endHour" class="block text-xs font-semibold text-slate-700 mb-1">End Time <span class="text-rose-500">*</span></label>
-                                <div id="endTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                                    <input id="endHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="21" placeholder="HH" aria-label="End hour" required
-                                        class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                    <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                                    <input id="endMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" value="00" placeholder="MM" aria-label="End minute, 00 to 59" required
-                                        class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                                    <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="9" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                                    </svg>
-                                </div>
-                                <input id="endNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="End time" class="hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                                <label for="endNativeTime" class="block text-xs font-semibold text-slate-700 mb-1">End Time <span class="text-rose-500">*</span></label>
+                                <input id="endNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="End time" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                                 <input id="endTime" type="hidden" value="21:00">
                             </div>
 
@@ -626,31 +578,13 @@
                 <input type="hidden" id="modalEditEntryId" value="">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label id="modalStartTimeLabel" for="modalStartHour" class="block text-xs font-semibold text-slate-700 mb-1">Duty Start Time <span class="text-rose-500">*</span></label>
-                        <div id="modalStartTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                            <input id="modalStartHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="HH" aria-label="Duty start hour" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                            <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                            <input id="modalStartMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="MM" aria-label="Duty start minute, 00 to 59" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                            <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                            </svg>
-                        </div>
-                        <input id="modalStartNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Duty start time" class="hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                        <label for="modalStartNativeTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty Start Time <span class="text-rose-500">*</span></label>
+                        <input id="modalStartNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Duty start time" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                         <input id="modalStartTime" type="hidden">
                     </div>
                     <div>
-                        <label id="modalEndTimeLabel" for="modalEndHour" class="block text-xs font-semibold text-slate-700 mb-1">Duty End Time <span class="text-rose-500">*</span></label>
-                        <div id="modalEndTimeSplit" class="flex items-center gap-0 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 transition">
-                            <input id="modalEndHour" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="HH" aria-label="Duty end hour" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                            <span aria-hidden="true" class="-ml-1 font-semibold text-slate-500">:</span>
-                            <input id="modalEndMinute" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="MM" aria-label="Duty end minute, 00 to 59" required class="w-5 shrink-0 border-0 bg-transparent p-0 text-sm font-medium text-slate-900 text-left focus:outline-none">
-                            <svg aria-hidden="true" class="ml-auto w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                            </svg>
-                        </div>
-                        <input id="modalEndNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Duty end time" class="hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                        <label for="modalEndNativeTime" class="block text-xs font-semibold text-slate-700 mb-1">Duty End Time <span class="text-rose-500">*</span></label>
+                        <input id="modalEndNativeTime" type="time" lang="en-US" min="00:00" max="23:59" step="60" aria-label="Duty end time" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
                         <input id="modalEndTime" type="hidden">
                     </div>
                     <div>
@@ -712,7 +646,6 @@
             let settings = {
                 normalStartTime: '06:30', // Default normal duty start (6:30 AM)
                 normalEndTime: '21:00',   // Default normal duty end (9:00 PM)
-                timeFormat: '24',
                 defaultBreak: 0           // Default 0 mins unpaid break
             };
             let confirmCallback = null;
@@ -755,18 +688,9 @@
                 dutyLogViewSubtitle: document.getElementById('dutyLogViewSubtitle'),
                 backToMonthsBtn: document.getElementById('backToMonthsBtn'),
                 // Settings & Duty Form
-                timeFormatSelect: document.getElementById('timeFormatSelect'),
                 normalStartTime: document.getElementById('normalStartTime'),
-                normalStartHour: document.getElementById('normalStartHour'),
-                normalStartMinute: document.getElementById('normalStartMinute'),
-                normalStartTimeLabel: document.getElementById('normalStartTimeLabel'),
-                normalStartTimeSplit: document.getElementById('normalStartTimeSplit'),
                 normalStartNativeTime: document.getElementById('normalStartNativeTime'),
                 normalEndTime: document.getElementById('normalEndTime'),
-                normalEndHour: document.getElementById('normalEndHour'),
-                normalEndMinute: document.getElementById('normalEndMinute'),
-                normalEndTimeLabel: document.getElementById('normalEndTimeLabel'),
-                normalEndTimeSplit: document.getElementById('normalEndTimeSplit'),
                 normalEndNativeTime: document.getElementById('normalEndNativeTime'),
                 normalWindowDisplay: document.getElementById('normalWindowDisplay'),
                 dutyForm: document.getElementById('dutyForm'),
@@ -778,16 +702,8 @@
                 memberName: document.getElementById('memberName'),
                 dutyDate: document.getElementById('dutyDate'),
                 endDutyDate: document.getElementById('endDutyDate'),
-                startTimeLabel: document.getElementById('startTimeLabel'),
-                startHour: document.getElementById('startHour'),
-                startMinute: document.getElementById('startMinute'),
-                startTimeSplit: document.getElementById('startTimeSplit'),
                 startNativeTime: document.getElementById('startNativeTime'),
                 startTime: document.getElementById('startTime'),
-                endTimeLabel: document.getElementById('endTimeLabel'),
-                endHour: document.getElementById('endHour'),
-                endMinute: document.getElementById('endMinute'),
-                endTimeSplit: document.getElementById('endTimeSplit'),
                 endNativeTime: document.getElementById('endNativeTime'),
                 endTime: document.getElementById('endTime'),
                 notes: document.getElementById('notes'),
@@ -825,16 +741,8 @@
                 editDutyModal: document.getElementById('editDutyModal'),
                 editDutyModalForm: document.getElementById('editDutyModalForm'),
                 modalEditEntryId: document.getElementById('modalEditEntryId'),
-                modalStartTimeLabel: document.getElementById('modalStartTimeLabel'),
-                modalStartHour: document.getElementById('modalStartHour'),
-                modalStartMinute: document.getElementById('modalStartMinute'),
-                modalStartTimeSplit: document.getElementById('modalStartTimeSplit'),
                 modalStartNativeTime: document.getElementById('modalStartNativeTime'),
                 modalStartTime: document.getElementById('modalStartTime'),
-                modalEndTimeLabel: document.getElementById('modalEndTimeLabel'),
-                modalEndHour: document.getElementById('modalEndHour'),
-                modalEndMinute: document.getElementById('modalEndMinute'),
-                modalEndTimeSplit: document.getElementById('modalEndTimeSplit'),
                 modalEndNativeTime: document.getElementById('modalEndNativeTime'),
                 modalEndTime: document.getElementById('modalEndTime'),
                 modalDutyDate: document.getElementById('modalDutyDate'),
@@ -845,12 +753,12 @@
             };
 
             const timeFieldGroups = [
-                { label: els.normalStartTimeLabel, hour: els.normalStartHour, minute: els.normalStartMinute, split: els.normalStartTimeSplit, native: els.normalStartNativeTime, time: els.normalStartTime },
-                { label: els.normalEndTimeLabel, hour: els.normalEndHour, minute: els.normalEndMinute, split: els.normalEndTimeSplit, native: els.normalEndNativeTime, time: els.normalEndTime },
-                { label: els.startTimeLabel, hour: els.startHour, minute: els.startMinute, split: els.startTimeSplit, native: els.startNativeTime, time: els.startTime },
-                { label: els.endTimeLabel, hour: els.endHour, minute: els.endMinute, split: els.endTimeSplit, native: els.endNativeTime, time: els.endTime },
-                { label: els.modalStartTimeLabel, hour: els.modalStartHour, minute: els.modalStartMinute, split: els.modalStartTimeSplit, native: els.modalStartNativeTime, time: els.modalStartTime },
-                { label: els.modalEndTimeLabel, hour: els.modalEndHour, minute: els.modalEndMinute, split: els.modalEndTimeSplit, native: els.modalEndNativeTime, time: els.modalEndTime }
+                { native: els.normalStartNativeTime, time: els.normalStartTime },
+                { native: els.normalEndNativeTime, time: els.normalEndTime },
+                { native: els.startNativeTime, time: els.startTime },
+                { native: els.endNativeTime, time: els.endTime },
+                { native: els.modalStartNativeTime, time: els.modalStartTime },
+                { native: els.modalEndNativeTime, time: els.modalEndTime }
             ];
 
             // --- Utility Functions ---
@@ -918,60 +826,14 @@
                 return /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(timeStr);
             }
 
-            function constrainDutyTimePart(input, minValue, maxValue) {
-                const value = input.value;
-                if (value === '') {
-                    input.dataset.lastValidValue = '';
-                    return true;
-                }
-                const numericValue = Number(value);
-                if (!/^\d{1,2}$/.test(value) ||
-                    numericValue < minValue || numericValue > maxValue) {
-                    input.value = input.dataset.lastValidValue || '';
-                    return false;
-                }
-                input.dataset.lastValidValue = value;
-                return true;
-            }
-
-            function syncDutyTimeFields(fields) {
-                const hour = Number(fields.hour.value);
-                const minute = Number(fields.minute.value);
-                if (!fields.hour.value || !fields.minute.value ||
-                    hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-                    fields.time.value = '';
-                    return;
-                }
-                const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-                fields.time.value = isValidTime(time) ? time : '';
-            }
-
             function setDutyTimeFields(time, fields) {
-                const useNativeInput = settings.timeFormat === '12';
-                fields.split.classList.toggle('hidden', useNativeInput);
-                fields.native.classList.toggle('hidden', !useNativeInput);
-                fields.label.htmlFor = useNativeInput ? fields.native.id : fields.hour.id;
-                fields.hour.required = !useNativeInput;
-                fields.minute.required = !useNativeInput;
-                fields.native.required = useNativeInput;
-                if (!isValidTime(time)) {
-                    fields.hour.value = '';
-                    fields.minute.value = '';
-                    fields.native.value = '';
-                    fields.time.value = '';
-                    return;
-                }
-                const [hourStr, minute] = time.split(':');
-                fields.hour.value = hourStr;
-                fields.minute.value = minute;
-                fields.hour.dataset.lastValidValue = fields.hour.value;
-                fields.minute.dataset.lastValidValue = fields.minute.value;
-                fields.native.value = time;
-                fields.time.value = time;
+                const validTime = isValidTime(time) ? time : '';
+                fields.native.value = validTime;
+                fields.time.value = validTime;
             }
 
             function formatTimeForDisplay(time) {
-                if (!time || !isValidTime(time) || settings.timeFormat !== '12') return time || '';
+                if (!time || !isValidTime(time)) return '';
                 const [hourStr, minute] = time.split(':');
                 const hour24 = Number(hourStr);
                 const hour12 = hour24 % 12 || 12;
@@ -1116,7 +978,6 @@
 
             // --- Data Persistence (localStorage) ---
             function updateSettingsFields() {
-                els.timeFormatSelect.value = settings.timeFormat;
                 setDutyTimeFields(settings.normalStartTime, timeFieldGroups[0]);
                 setDutyTimeFields(settings.normalEndTime, timeFieldGroups[1]);
                 setDutyTimeFields(settings.normalStartTime, timeFieldGroups[2]);
@@ -1134,7 +995,6 @@
                         settings = {
                             normalStartTime: parsed.normalStartTime || '06:30',
                             normalEndTime: parsed.normalEndTime || '21:00',
-                            timeFormat: parsed.timeFormat === '12' ? '12' : '24',
                             defaultBreak: Number(parsed.defaultBreak) || 0
                         };
                     }
@@ -1264,7 +1124,7 @@
                     els.endDutyDate.value
                 );
                 if (!calc) {
-                    els.livePreview.textContent = `Enter valid ${settings.timeFormat}-hour times and make sure the end date is not before the start date.`;
+                    els.livePreview.textContent = 'Enter valid 12-hour times and make sure the end date is not before the start date.';
                     return;
                 }
 
@@ -1891,29 +1751,9 @@
                     }
                 });
 
-                els.timeFormatSelect.addEventListener('change', () => {
-                    settings.timeFormat = els.timeFormatSelect.value === '12' ? '12' : '24';
-                    timeFieldGroups.forEach(fields => setDutyTimeFields(fields.time.value, fields));
-                    saveSettings();
-                    updateLivePreview();
-                    renderAll();
-                });
-
                 timeFieldGroups.forEach(fields => {
-                    const updateField = (input = null) => {
-                        let isAllowed = true;
-                        if (input) {
-                            const isHour = input === fields.hour;
-                            const minValue = 0;
-                            const maxValue = isHour ? 23 : 59;
-                            isAllowed = constrainDutyTimePart(input, minValue, maxValue);
-                        }
-                        syncDutyTimeFields(fields);
-
-                        if (isAllowed && input === fields.hour && /^\d{2}$/.test(fields.hour.value)) {
-                            fields.minute.focus();
-                        }
-
+                    const updateField = () => {
+                        fields.time.value = isValidTime(fields.native.value) ? fields.native.value : '';
                         if (fields.time === els.normalStartTime && isValidTime(fields.time.value)) {
                             settings.normalStartTime = fields.time.value;
                             saveSettings();
@@ -1928,27 +1768,7 @@
                             updateLivePreview();
                         }
                     };
-
-                    fields.native.addEventListener('input', () => {
-                        const [hour, minute] = isValidTime(fields.native.value)
-                            ? fields.native.value.split(':')
-                            : ['', ''];
-                        fields.hour.value = hour;
-                        fields.minute.value = minute;
-                        fields.hour.dataset.lastValidValue = hour;
-                        fields.minute.dataset.lastValidValue = minute;
-                        updateField();
-                    });
-
-                    [fields.hour, fields.minute].forEach(input => {
-                        input.addEventListener('focus', () => input.select());
-                        input.addEventListener('input', () => updateField(input));
-                        input.addEventListener('blur', () => {
-                            if (/^\d$/.test(input.value)) input.value = input.value.padStart(2, '0');
-                            input.dataset.lastValidValue = input.value;
-                            updateField();
-                        });
-                    });
+                    fields.native.addEventListener('input', updateField);
                 });
                 [els.dutyDate, els.endDutyDate].forEach(input => {
                     input.addEventListener('input', () => {
